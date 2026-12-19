@@ -23,6 +23,18 @@ type ParsedBpPayload =
     }
   | { error: string };
 
+type DbErrorLike = {
+  code?: string;
+  message: string;
+};
+
+function logBpDbError(action: string, error: DbErrorLike): void {
+  console.error(`[bp] ${action} failed`, {
+    code: error.code,
+    message: error.message,
+  });
+}
+
 async function getAuthContext() {
   const session = await verifyActionSession("authenticated");
   if (!session.ok) {
@@ -96,7 +108,8 @@ export async function createBpLog(
     if (uploadedPath) {
       await removeBpImageSafely(auth.supabase, uploadedPath);
     }
-    return { error: error.message };
+    logBpDbError("createBpLog", error);
+    return { error: "Unable to save record right now. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -124,7 +137,10 @@ export async function updateBpLog(
     .eq("user_id", auth.userId)
     .maybeSingle();
 
-  if (fetchError) return { error: fetchError.message };
+  if (fetchError) {
+    logBpDbError("updateBpLog fetch", fetchError);
+    return { error: "Unable to update record right now. Please try again." };
+  }
   if (!existing) return { error: "Record not found" };
 
   const existingImage = (existing as { id: string; image: string | null }).image;
@@ -161,7 +177,11 @@ export async function updateBpLog(
     if (uploadedPath) {
       await removeBpImageSafely(auth.supabase, uploadedPath);
     }
-    return { error: error ? error.message : "Record not found" };
+    if (error) {
+      logBpDbError("updateBpLog", error);
+      return { error: "Unable to update record right now. Please try again." };
+    }
+    return { error: "Record not found" };
   }
 
   if (existingImage && existingImage !== nextImage) {
@@ -191,7 +211,10 @@ export async function deleteBpLog(
     .select("id, image")
     .maybeSingle();
 
-  if (error) return { error: error.message };
+  if (error) {
+    logBpDbError("deleteBpLog", error);
+    return { error: "Unable to delete record right now. Please try again." };
+  }
   if (!data) return { error: "Record not found" };
 
   const deletedImage = (data as { id: string; image: string | null }).image;

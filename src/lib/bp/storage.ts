@@ -89,7 +89,10 @@ export async function uploadBpImage(
       upsert: false,
     });
 
-  if (error) return { error: error.message };
+  if (error) {
+    console.error("[bp] Failed to upload storage image:", error.message);
+    return { error: "Unable to upload image right now. Please try again." };
+  }
   return { path };
 }
 

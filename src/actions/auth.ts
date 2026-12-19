@@ -156,6 +156,35 @@ export async function requestPasswordReset(
   return { message: PASSWORD_RESET_RESPONSE_MESSAGE };
 }
 
+function mapUpdatePasswordError(error: AuthErrorLike): AuthState {
+  logAuthProviderError("updatePassword", error);
+
+  if (error.code === "weak_password") {
+    return {
+      error:
+        "Password does not meet security requirements. Please choose a stronger password.",
+    };
+  }
+  if (error.code === "same_password") {
+    return {
+      error: "New password must be different from your current password.",
+    };
+  }
+  if (error.code === "over_request_rate_limit" || error.status === 429) {
+    return { error: "Too many requests. Please try again later." };
+  }
+  if (
+    error.code === "session_expired" ||
+    error.code === "session_not_found"
+  ) {
+    return {
+      error: "Your reset session has expired. Please request a new reset link.",
+    };
+  }
+
+  return { error: "Unable to update password right now. Please try again." };
+}
+
 export async function updatePassword(
   _prev: AuthState,
   formData: FormData,
@@ -186,7 +215,7 @@ export async function updatePassword(
   const { error } = await session.supabase.auth.updateUser({
     password: parsed.data.password,
   });
-  if (error) return { error: error.message };
+  if (error) return mapUpdatePasswordError(error);
 
   await signOutSafely(session.supabase, "global");
   redirect("/sign-in?status=password-updated");
