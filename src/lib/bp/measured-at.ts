@@ -23,3 +23,42 @@ export function getMeasuredAtRangeError(
   }
   return null;
 }
+
+function parseMeasuredDate(iso: string): Date | null {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Formats an ISO timestamp as a short local date (e.g. `Dec 19, 2026`). */
+export function formatMeasuredDate(iso: string): string {
+  const date = parseMeasuredDate(iso);
+  if (!date) return iso;
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/** Formats an ISO timestamp as a short local time without seconds (e.g. `12:30 AM`). */
+export function formatMeasuredTime(iso: string): string {
+  const date = parseMeasuredDate(iso);
+  if (!date) return "";
+  return date.toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+/** Formats an ISO timestamp as a short local date and time without seconds. */
+export function formatMeasuredDateTime(iso: string): string {
+  const date = parseMeasuredDate(iso);
+  if (!date) return iso;
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}

@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useRef } from "react";
 import { deleteBpLog } from "@/actions/bp-logs";
 import { BpImage } from "@/components/bp/bp-image";
 import { BpStatusBadge } from "@/components/bp/bp-status-badge";
+import { MeasuredTime } from "@/components/bp/measured-time";
 import { Modal } from "@/components/ui/modal";
 import type { BpLogWithImageUrl } from "@/types";
 
@@ -54,9 +55,11 @@ export function DeleteBpDialog({ log, onClose }: DeleteBpDialogProps) {
                 {log.systolic}/{log.diastolic} mmHg
                 {log.pulse !== null ? ` · Pulse ${log.pulse}` : ""}
               </span>
-              <time suppressHydrationWarning className="text-xs text-muted">
-                {new Date(log.measured_at).toLocaleString()}
-              </time>
+              <MeasuredTime
+                value={log.measured_at}
+                format="datetime"
+                className="text-xs text-muted"
+              />
             </div>
           </div>
           <BpStatusBadge systolic={log.systolic} diastolic={log.diastolic} />

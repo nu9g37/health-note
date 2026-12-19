@@ -6,6 +6,7 @@ import { BpForm } from "@/components/bp/bp-form";
 import { BpImage } from "@/components/bp/bp-image";
 import { BpStatusBadge } from "@/components/bp/bp-status-badge";
 import { DeleteBpDialog } from "@/components/bp/delete-bp-dialog";
+import { MeasuredTime } from "@/components/bp/measured-time";
 import { Modal } from "@/components/ui/modal";
 import type { BpLogWithImageUrl } from "@/types";
 
@@ -16,42 +17,6 @@ type ActiveDialog =
 
 const FOCUS_RING_CLASS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
-
-function parseMeasuredDate(iso: string): Date | null {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function formatMeasuredDate(iso: string): string {
-  const date = parseMeasuredDate(iso);
-  if (!date) return iso;
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function formatMeasuredTime(iso: string): string {
-  const date = parseMeasuredDate(iso);
-  if (!date) return "";
-  return date.toLocaleTimeString(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
-function formatMeasuredDateTime(iso: string): string {
-  const date = parseMeasuredDate(iso);
-  if (!date) return iso;
-  return date.toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 function PulseIcon({ className = "h-5 w-5 text-muted" }: { className?: string }) {
   return (
@@ -234,13 +199,11 @@ export function BpTable({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <time
-                  dateTime={log.measured_at}
-                  suppressHydrationWarning
+                <MeasuredTime
+                  value={log.measured_at}
+                  format="datetime"
                   className="text-xs text-muted"
-                >
-                  {formatMeasuredDateTime(log.measured_at)}
-                </time>
+                />
                 <LogRowActions
                   onEdit={() => openEdit(log.id)}
                   onDelete={() => openDelete(log.id)}
@@ -281,20 +244,16 @@ export function BpTable({
                   className="transition-colors hover:bg-surface-subtle/40"
                 >
                   <td className="py-3 pl-4 pr-2 align-middle">
-                    <time
-                      dateTime={log.measured_at}
-                      suppressHydrationWarning
+                    <MeasuredTime
+                      value={log.measured_at}
+                      format="date"
                       className="block whitespace-nowrap text-xs font-medium text-foreground"
-                    >
-                      {formatMeasuredDate(log.measured_at)}
-                    </time>
-                    <time
-                      dateTime={log.measured_at}
-                      suppressHydrationWarning
+                    />
+                    <MeasuredTime
+                      value={log.measured_at}
+                      format="time"
                       className="block whitespace-nowrap text-[11px] tabular-nums text-muted"
-                    >
-                      {formatMeasuredTime(log.measured_at)}
-                    </time>
+                    />
                   </td>
                   <td className="px-2 py-3 align-middle whitespace-nowrap">
                     <div className="flex flex-col">
@@ -391,13 +350,11 @@ export function BpTable({
                     </span>
                   ) : null}
                 </span>
-                <time
-                  dateTime={activeLog.measured_at}
-                  suppressHydrationWarning
+                <MeasuredTime
+                  value={activeLog.measured_at}
+                  format="datetime"
                   className="text-xs text-muted"
-                >
-                  {formatMeasuredDateTime(activeLog.measured_at)}
-                </time>
+                />
               </div>
               <BpStatusBadge
                 systolic={activeLog.systolic}
