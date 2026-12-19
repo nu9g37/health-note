@@ -1,4 +1,5 @@
 import { getAuthSession } from "@/lib/auth/server";
+import { BP_THRESHOLDS } from "@/lib/bp/classify";
 import {
   DEFAULT_HISTORY_FILTERS,
   DEFAULT_HISTORY_SORT,
@@ -65,22 +66,55 @@ interface BpFilterableQuery<T> {
   not(column: string, operator: string, value: null): T;
 }
 
+function applyBpStatusFilter<T extends BpFilterableQuery<T>>(
+  query: T,
+  status: HistoryFilters["status"],
+): T {
+  const { low, elevated, high, crisis } = BP_THRESHOLDS;
+
+  // Keep precedence identical to `classifyBp`: crisis -> high -> elevated -> low -> normal.
+  switch (status) {
+    case "all":
+      return query;
+    case "crisis":
+      return query.or(
+        `systolic.gte.${crisis.systolic},diastolic.gte.${crisis.diastolic}`,
+      );
+    case "high":
+      return query
+        .lt("systolic", crisis.systolic)
+        .lt("diastolic", crisis.diastolic)
+        .or(`systolic.gte.${high.systolic},diastolic.gte.${high.diastolic}`);
+    case "elevated":
+      return query
+        .lt("systolic", high.systolic)
+        .lt("diastolic", high.diastolic)
+        .or(
+          `systolic.gte.${elevated.systolic},diastolic.gte.${elevated.diastolic}`,
+        );
+    case "low":
+      return query
+        .lt("systolic", elevated.systolic)
+        .lt("diastolic", elevated.diastolic)
+        .or(`systolic.lt.${low.systolic},diastolic.lt.${low.diastolic}`);
+    case "normal":
+      return query
+        .gte("systolic", low.systolic)
+        .gte("diastolic", low.diastolic)
+        .lt("systolic", elevated.systolic)
+        .lt("diastolic", elevated.diastolic);
+    default: {
+      const _exhaustive: never = status;
+      return _exhaustive;
+    }
+  }
+}
+
 function applyBpLogFilters<T extends BpFilterableQuery<T>>(
   query: T,
   filters: HistoryFilters,
 ): T {
-  let next = query;
-
-  if (filters.status === "high") {
-    next = next.or("systolic.gte.140,diastolic.gte.90");
-  } else if (filters.status === "elevated") {
-    next = next
-      .lt("systolic", 140)
-      .lt("diastolic", 90)
-      .or("systolic.gte.120,diastolic.gte.80");
-  } else if (filters.status === "normal") {
-    next = next.lt("systolic", 120).lt("diastolic", 80);
-  }
+  let next = applyBpStatusFilter(query, filters.status);
 
   const tzOffset = filters.tzOffsetMinutes ?? 0;
   if (filters.from) {

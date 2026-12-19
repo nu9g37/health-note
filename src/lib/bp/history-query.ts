@@ -1,9 +1,21 @@
-export const HISTORY_STATUS_OPTIONS = [
+import {
+  BP_STATUS_LABEL,
+  BP_STATUS_ORDER,
+  type BpStatus,
+} from "@/lib/bp/classify";
+
+export type HistoryStatusFilter = "all" | BpStatus;
+
+export const HISTORY_STATUS_OPTIONS: readonly {
+  value: HistoryStatusFilter;
+  label: string;
+}[] = [
   { value: "all", label: "All" },
-  { value: "normal", label: "Normal" },
-  { value: "elevated", label: "Elevated" },
-  { value: "high", label: "High" },
-] as const;
+  ...BP_STATUS_ORDER.map((status) => ({
+    value: status,
+    label: BP_STATUS_LABEL[status],
+  })),
+];
 
 export const HISTORY_IMAGE_OPTIONS = [
   { value: "all", label: "All" },
@@ -17,8 +29,6 @@ export const HISTORY_SORT_OPTIONS = [
   { value: "pulse", label: "Pulse" },
 ] as const;
 
-export type HistoryStatusFilter =
-  (typeof HISTORY_STATUS_OPTIONS)[number]["value"];
 export type HistoryImageFilter =
   (typeof HISTORY_IMAGE_OPTIONS)[number]["value"];
 export type HistorySortBy = (typeof HISTORY_SORT_OPTIONS)[number]["value"];

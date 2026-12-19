@@ -17,6 +17,7 @@ import {
 import { createBpLog, updateBpLog, type BpFormState } from "@/actions/bp-logs";
 import { BpImage } from "@/components/bp/bp-image";
 import { BpStatusBadge } from "@/components/bp/bp-status-badge";
+import { BP_THRESHOLDS, classifyBp } from "@/lib/bp/classify";
 import { compressBpImage } from "@/lib/bp/compress-image";
 import { BP_IMAGE_ACCEPT, formatBytes } from "@/lib/bp/image";
 import {
@@ -604,6 +605,9 @@ export function BpForm({
     previewSystolic !== null &&
     previewDiastolic !== null &&
     previewSystolic > previewDiastolic;
+  const previewStatus = canShowPreviewBadge
+    ? classifyBp(previewSystolic, previewDiastolic)
+    : null;
 
   return (
     <form
@@ -663,6 +667,18 @@ export function BpForm({
             paddingRightClass="pr-11"
           />
         </div>
+
+        {previewStatus === "crisis" && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-700/35 bg-red-700/10 px-3 py-2 text-xs font-medium text-red-800 dark:border-red-400/45 dark:bg-red-500/15 dark:text-red-200"
+          >
+            Hypertensive crisis range (SYS &ge;{BP_THRESHOLDS.crisis.systolic}{" "}
+            or DIA &ge;{BP_THRESHOLDS.crisis.diastolic} mmHg). Re-check after
+            resting 5 minutes, and seek urgent medical care if you have
+            symptoms.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-4 border-t border-border pt-4">

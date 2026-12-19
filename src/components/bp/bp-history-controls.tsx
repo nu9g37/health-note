@@ -260,7 +260,7 @@ export function BpHistoryControls() {
               options={HISTORY_STATUS_OPTIONS}
               value={filters.status}
               onChange={handleStatusChange}
-              columnsClass="grid-cols-2 min-[460px]:grid-cols-4"
+              columnsClass="grid-cols-2 min-[460px]:grid-cols-3"
             />
 
             <fieldset className="flex flex-col gap-1.5">
