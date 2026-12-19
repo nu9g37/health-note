@@ -10,6 +10,7 @@ interface BpImageProps {
   height: number;
   className?: string;
   fallback?: ReactNode;
+  onError?: () => void;
 }
 
 /** Renders a BP log image unoptimized (for blob previews and private signed URLs) with error fallback. */
@@ -20,6 +21,7 @@ export function BpImage({
   height,
   className,
   fallback = null,
+  onError,
 }: BpImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
@@ -34,7 +36,10 @@ export function BpImage({
       width={width}
       height={height}
       unoptimized
-      onError={() => setFailedSrc(src)}
+      onError={() => {
+        setFailedSrc(src);
+        onError?.();
+      }}
       className={className}
     />
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   startTransition,
   useActionState,
@@ -8,6 +9,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  useTransition,
   type ChangeEvent,
   type DragEvent,
   type RefObject,
@@ -104,6 +106,19 @@ interface BpFormProps {
   onCancel?: () => void;
   /** Omits the outer card frame when rendered inside an existing container such as `Modal`. */
   embedded?: boolean;
+}
+
+const READING_LIMITS = {
+  systolic: { min: 50, max: 300 },
+  diastolic: { min: 30, max: 200 },
+  pulse: { min: 30, max: 250 },
+} as const;
+
+const SAVE_NOTICE_DURATION_MS = 5000;
+
+interface SaveNotice {
+  id: number;
+  message: string;
 }
 
 const FOCUS_RING_CLASS =
@@ -287,6 +302,9 @@ interface ReadingFieldProps {
   label: string;
   unit: string;
   placeholder: string;
+  min: number;
+  max: number;
+  step?: number;
   defaultValue?: number | string;
   required?: boolean;
   optional?: boolean;
@@ -300,6 +318,9 @@ function ReadingField({
   label,
   unit,
   placeholder,
+  min,
+  max,
+  step = 1,
   defaultValue,
   required = false,
   optional = false,
@@ -322,6 +343,9 @@ function ReadingField({
           name={name}
           type="number"
           inputMode="numeric"
+          min={min}
+          max={max}
+          step={step}
           required={required}
           placeholder={placeholder}
           defaultValue={defaultValue}
@@ -345,6 +369,7 @@ export function BpForm({
   onCancel,
   embedded,
 }: BpFormProps) {
+  const router = useRouter();
   const isEditing = Boolean(initialLog);
   const isEmbedded = embedded ?? Boolean(onCancel);
   const formRef = useRef<HTMLFormElement>(null);
@@ -353,6 +378,7 @@ export function BpForm({
   const takePhotoButtonRef = useRef<HTMLButtonElement>(null);
   const measuredAtInputRef = useRef<HTMLInputElement>(null);
   const compressionRequestRef = useRef(0);
+  const saveNoticeSeqRef = useRef(0);
   const measuredAtId = useId();
   const measuredAtErrorId = useId();
   const maxMeasuredAt = useSyncExternalStore(
@@ -371,11 +397,16 @@ export function BpForm({
     null,
   );
   const [removeExistingImage, setRemoveExistingImage] = useState(false);
+  const [failedExistingImageUrl, setFailedExistingImageUrl] = useState<
+    string | null
+  >(null);
+  const [isRefreshingImageLink, startImageRefresh] = useTransition();
   const [compressing, setCompressing] = useState(false);
   const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [showImageSourcePicker, setShowImageSourcePicker] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const [measuredAtError, setMeasuredAtError] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<SaveNotice | null>(null);
 
   function resetImageInputs() {
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -389,6 +420,19 @@ export function BpForm({
         formData,
       );
       if (result?.success && !isEditing) {
+        const savedSystolic = formData.get("systolic");
+        const savedDiastolic = formData.get("diastolic");
+        const savedPulse = formData.get("pulse");
+        const pulseText =
+          typeof savedPulse === "string" && savedPulse.trim()
+            ? ` · Pulse ${savedPulse.trim()} bpm`
+            : "";
+        const readingText =
+          typeof savedSystolic === "string" &&
+          typeof savedDiastolic === "string"
+            ? ` (${savedSystolic.trim()}/${savedDiastolic.trim()} mmHg${pulseText})`
+            : "";
+
         compressionRequestRef.current += 1;
         formRef.current?.reset();
         resetImageInputs();
@@ -400,6 +444,11 @@ export function BpForm({
         setShowImageSourcePicker(false);
         setImageError(null);
         setMeasuredAtError(null);
+        saveNoticeSeqRef.current += 1;
+        setSaveNotice({
+          id: saveNoticeSeqRef.current,
+          message: `Record saved${readingText}.`,
+        });
       }
       return result;
     },
@@ -424,6 +473,17 @@ export function BpForm({
       onSuccess?.();
     }
   }, [state, isEditing, onSuccess]);
+
+  useEffect(() => {
+    if (!saveNotice) return;
+    const noticeId = saveNotice.id;
+    const timerId = window.setTimeout(() => {
+      setSaveNotice((current) =>
+        current?.id === noticeId ? null : current,
+      );
+    }, SAVE_NOTICE_DURATION_MS);
+    return () => window.clearTimeout(timerId);
+  }, [saveNotice]);
 
   useEffect(() => {
     if (!showImageSourcePicker) return;
@@ -538,6 +598,13 @@ export function BpForm({
     setRemoveExistingImage(false);
   }
 
+  function handleRefreshExistingImageLink() {
+    if (pending || compressing || isRefreshingImageLink) return;
+    startImageRefresh(() => {
+      router.refresh();
+    });
+  }
+
   function handleMeasuredAtRefresh(event: SyntheticEvent<HTMLInputElement>) {
     event.currentTarget.max = getCurrentMinuteSnapshot();
     notifyCurrentMinuteListeners();
@@ -560,6 +627,7 @@ export function BpForm({
     setShowImageSourcePicker(false);
     setImageError(null);
     setMeasuredAtError(null);
+    setSaveNotice(null);
 
     const formData = new FormData(event.currentTarget);
     const local = formData.get("measuredAt");
@@ -598,9 +666,21 @@ export function BpForm({
   const activePreviewUrl =
     selectedImage?.previewUrl ??
     (hasExistingImage ? (initialLog?.imageUrl ?? null) : null);
+  const existingImagePreviewFailed =
+    !selectedImage &&
+    hasExistingImage &&
+    (!activePreviewUrl || failedExistingImageUrl === activePreviewUrl);
 
-  const previewSystolic = parseWholeNumberInRange(systolicInput, 50, 300);
-  const previewDiastolic = parseWholeNumberInRange(diastolicInput, 30, 200);
+  const previewSystolic = parseWholeNumberInRange(
+    systolicInput,
+    READING_LIMITS.systolic.min,
+    READING_LIMITS.systolic.max,
+  );
+  const previewDiastolic = parseWholeNumberInRange(
+    diastolicInput,
+    READING_LIMITS.diastolic.min,
+    READING_LIMITS.diastolic.max,
+  );
   const canShowPreviewBadge =
     previewSystolic !== null &&
     previewDiastolic !== null &&
@@ -641,6 +721,8 @@ export function BpForm({
             label="Systolic"
             unit="mmHg"
             placeholder="120"
+            min={READING_LIMITS.systolic.min}
+            max={READING_LIMITS.systolic.max}
             defaultValue={initialLog?.systolic}
             required
             paddingRightClass="pr-13"
@@ -651,6 +733,8 @@ export function BpForm({
             label="Diastolic"
             unit="mmHg"
             placeholder="80"
+            min={READING_LIMITS.diastolic.min}
+            max={READING_LIMITS.diastolic.max}
             defaultValue={initialLog?.diastolic}
             required
             paddingRightClass="pr-13"
@@ -661,6 +745,8 @@ export function BpForm({
             label="Pulse"
             unit="bpm"
             placeholder="70"
+            min={READING_LIMITS.pulse.min}
+            max={READING_LIMITS.pulse.max}
             defaultValue={initialLog?.pulse ?? ""}
             optional
             className="col-span-2 min-[420px]:col-span-1"
@@ -799,69 +885,98 @@ export function BpForm({
             )}
 
           {(selectedImage || hasExistingImage) && (
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-2.5">
-              <div className="flex min-w-0 items-center gap-3">
-                {activePreviewUrl ? (
-                  <BpImage
-                    src={activePreviewUrl}
-                    alt="Blood pressure monitor preview"
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover"
-                    fallback={
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle px-1 text-center text-[11px] text-muted">
-                        No preview
-                      </span>
-                    }
-                  />
-                ) : (
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle px-1 text-center text-[11px] text-muted">
-                    Attached
-                  </span>
-                )}
-
-                <div className="min-w-0">
-                  {selectedImage ? (
-                    <>
-                      <p className="truncate text-xs font-medium text-foreground">
-                        {selectedImage.file.name}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted">
-                        {formatBytes(selectedImage.file.size)}
-                        {selectedImage.compressed ? " · compressed" : ""}
-                      </p>
-                    </>
+            <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-background p-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  {activePreviewUrl ? (
+                    <BpImage
+                      src={activePreviewUrl}
+                      alt="Blood pressure monitor preview"
+                      width={56}
+                      height={56}
+                      onError={
+                        !selectedImage && hasExistingImage
+                          ? () => setFailedExistingImageUrl(activePreviewUrl)
+                          : undefined
+                      }
+                      className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover"
+                      fallback={
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle px-1 text-center text-[11px] text-muted">
+                          No preview
+                        </span>
+                      }
+                    />
                   ) : (
-                    <>
-                      <p className="text-xs font-medium text-foreground">
-                        Existing image attached
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted">
-                        Saved with this record
-                      </p>
-                    </>
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle px-1 text-center text-[11px] text-muted">
+                      Attached
+                    </span>
                   )}
+
+                  <div className="min-w-0">
+                    {selectedImage ? (
+                      <>
+                        <p className="truncate text-xs font-medium text-foreground">
+                          {selectedImage.file.name}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted">
+                          {formatBytes(selectedImage.file.size)}
+                          {selectedImage.compressed ? " · compressed" : ""}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-xs font-medium text-foreground">
+                          Existing image attached
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted">
+                          {existingImagePreviewFailed
+                            ? activePreviewUrl
+                              ? "Preview unavailable"
+                              : "Link unavailable"
+                            : "Saved with this record"}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleOpenImagePicker}
+                    disabled={pending || compressing}
+                    className={`cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
+                  >
+                    {compressing ? "..." : "Replace"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    disabled={pending}
+                    className="cursor-pointer rounded-lg border border-accent/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-accent-text transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleOpenImagePicker}
-                  disabled={pending || compressing}
-                  className={`cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
-                >
-                  {compressing ? "..." : "Replace"}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleRemoveImage}
-                  disabled={pending}
-                  className="cursor-pointer rounded-lg border border-accent/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-accent-text transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Remove
-                </button>
-              </div>
+              {existingImagePreviewFailed && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted">
+                  <span>
+                    {activePreviewUrl
+                      ? "The temporary link may have expired or this format isn\u2019t supported."
+                      : "Temporary image link is unavailable."}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRefreshExistingImageLink}
+                    disabled={pending || compressing || isRefreshingImageLink}
+                    className={`cursor-pointer whitespace-nowrap font-medium text-primary-text underline hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
+                  >
+                    {isRefreshingImageLink ? "Refreshing..." : "Refresh link"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -910,6 +1025,24 @@ export function BpForm({
           )}
         </div>
       </div>
+
+      {!state?.error && saveNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-3 rounded-lg border border-secondary/60 bg-secondary/20 px-3 py-2 text-sm text-secondary-text dark:border-secondary/45 dark:bg-secondary/15 dark:text-secondary"
+        >
+          <span>{saveNotice.message}</span>
+          <button
+            type="button"
+            onClick={() => setSaveNotice(null)}
+            aria-label="Dismiss confirmation"
+            className={`cursor-pointer shrink-0 rounded px-1.5 py-0.5 text-xs font-medium underline hover:opacity-80 ${FOCUS_RING_CLASS}`}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {state?.error && (
         <p
