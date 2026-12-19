@@ -70,7 +70,6 @@
   --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-ibm-plex-sans-thai);
   --font-serif: var(--font-ibm-plex-sans-thai);
-  --font-mono: var(--font-ibm-plex-sans-thai);
 }
 
 @layer base {
