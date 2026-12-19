@@ -37,12 +37,11 @@ async function getAuthContext() {
 }
 
 function parseBpFormData(formData: FormData): ParsedBpPayload {
-  const measuredAtRaw = formData.get("measuredAt");
   const parsed = bpFormSchema.safeParse({
     systolic: formData.get("systolic"),
     diastolic: formData.get("diastolic"),
     pulse: formData.get("pulse"),
-    measuredAt: measuredAtRaw ? String(measuredAtRaw) : undefined,
+    measuredAt: formData.get("measuredAt"),
     image: formData.get("image"),
     removeImage: formData.get("removeImage"),
   });
@@ -50,10 +49,6 @@ function parseBpFormData(formData: FormData): ParsedBpPayload {
 
   const { systolic, diastolic, pulse, measuredAt, image, removeImage } =
     parsed.data;
-
-  if (measuredAt && Number.isNaN(new Date(measuredAt).getTime())) {
-    return { error: "Invalid date" };
-  }
 
   return {
     data: {

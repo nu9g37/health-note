@@ -4,6 +4,10 @@ import {
   isAllowedBpImageFile,
   isUploadedFile,
 } from "@/lib/bp/image";
+import {
+  BP_MEASURED_AT_ERRORS,
+  getMeasuredAtRangeError,
+} from "@/lib/bp/measured-at";
 
 export const bpFormSchema = z
   .object({
@@ -26,7 +30,22 @@ export const bpFormSchema = z
         .max(250, "Pulse is too high (maximum 250)")
         .optional(),
     ),
-    measuredAt: z.string().optional(),
+    measuredAt: z.preprocess(
+      (v) => {
+        if (v == null) return undefined;
+        if (typeof v === "string" && v.trim() === "") return undefined;
+        return typeof v === "string" ? v.trim() : v;
+      },
+      z.iso
+        .datetime({ offset: true, error: BP_MEASURED_AT_ERRORS.invalid })
+        .superRefine((value, ctx) => {
+          const error = getMeasuredAtRangeError(Date.parse(value));
+          if (error) {
+            ctx.addIssue({ code: "custom", message: error });
+          }
+        })
+        .optional(),
+    ),
     image: z.preprocess(
       (v) => {
         if (v == null || v === "") return undefined;

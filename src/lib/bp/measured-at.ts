@@ -1,0 +1,25 @@
+export const BP_MEASURED_AT_MIN_INPUT = "1900-01-01T00:00";
+export const BP_MEASURED_AT_MIN_MS = Date.UTC(1900, 0, 1);
+
+export const BP_MEASURED_AT_ERRORS = {
+  invalid: "Please enter a valid date and time",
+  tooOld: "Measured time must be on or after January 1, 1900 (UTC)",
+  future: "Measured time cannot be in the future",
+} as const;
+
+/** Validates a measured-at epoch timestamp (ms) against `[1900-01-01 UTC, now]`. */
+export function getMeasuredAtRangeError(
+  timestampMs: number,
+  nowMs = Date.now(),
+): string | null {
+  if (!Number.isFinite(timestampMs)) {
+    return BP_MEASURED_AT_ERRORS.invalid;
+  }
+  if (timestampMs < BP_MEASURED_AT_MIN_MS) {
+    return BP_MEASURED_AT_ERRORS.tooOld;
+  }
+  if (timestampMs > nowMs) {
+    return BP_MEASURED_AT_ERRORS.future;
+  }
+  return null;
+}

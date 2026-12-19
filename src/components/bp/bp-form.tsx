@@ -19,6 +19,10 @@ import { BpImage } from "@/components/bp/bp-image";
 import { BpStatusBadge } from "@/components/bp/bp-status-badge";
 import { compressBpImage } from "@/lib/bp/compress-image";
 import { BP_IMAGE_ACCEPT, formatBytes } from "@/lib/bp/image";
+import {
+  BP_MEASURED_AT_MIN_INPUT,
+  getMeasuredAtRangeError,
+} from "@/lib/bp/measured-at";
 import type { BpLogWithImageUrl } from "@/types";
 
 function formatDateTimeLocal(date: Date) {
@@ -37,14 +41,12 @@ type ParsedMeasuredAt =
   | { ok: false; error: string };
 
 function parseMeasuredAtLocal(value: string): ParsedMeasuredAt {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return { ok: false, error: "Please enter a valid date and time" };
+  const timestampMs = new Date(value).getTime();
+  const error = getMeasuredAtRangeError(timestampMs);
+  if (error) {
+    return { ok: false, error };
   }
-  if (date.getTime() > Date.now()) {
-    return { ok: false, error: "Measured time cannot be in the future" };
-  }
-  return { ok: true, iso: date.toISOString() };
+  return { ok: true, iso: new Date(timestampMs).toISOString() };
 }
 
 const currentMinuteListeners = new Set<() => void>();
@@ -685,6 +687,7 @@ export function BpForm({
             ref={measuredAtInputRef}
             name="measuredAt"
             type="datetime-local"
+            min={BP_MEASURED_AT_MIN_INPUT}
             max={maxMeasuredAt}
             required={isEditing}
             defaultValue={
