@@ -41,6 +41,62 @@ function trapTabFocus(container: HTMLElement, event: KeyboardEvent) {
   }
 }
 
+let openModalCount = 0;
+let savedHtmlOverflow = "";
+let savedBodyOverflow = "";
+let savedBodyPaddingRight = "";
+
+function lockBackgroundScroll() {
+  if (openModalCount === 0) {
+    const html = document.documentElement;
+    const body = document.body;
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+
+    savedHtmlOverflow = html.style.overflow;
+    savedBodyOverflow = body.style.overflow;
+    savedBodyPaddingRight = body.style.paddingRight;
+
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+
+    if (scrollbarWidth > 0) {
+      const currentPaddingRight =
+        Number.parseFloat(window.getComputedStyle(body).paddingRight) || 0;
+      body.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+    }
+  }
+
+  openModalCount += 1;
+
+  return () => {
+    openModalCount = Math.max(0, openModalCount - 1);
+    if (openModalCount === 0) {
+      document.documentElement.style.overflow = savedHtmlOverflow;
+      document.body.style.overflow = savedBodyOverflow;
+      document.body.style.paddingRight = savedBodyPaddingRight;
+    }
+  };
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      className="h-5 w-5"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 5l10 10M15 5 5 15"
+      />
+    </svg>
+  );
+}
+
 interface ModalProps {
   title: string;
   onClose: () => void;
@@ -51,7 +107,7 @@ interface ModalProps {
   initialFocusRef?: RefObject<HTMLElement | null>;
 }
 
-/** Accessible modal overlay that traps Tab focus and closes on Escape or backdrop click unless disabled. */
+/** Accessible modal overlay that locks background scroll, traps Tab focus, and closes via button, Escape, or backdrop click unless disabled. */
 export function Modal({
   title,
   onClose,
@@ -63,6 +119,8 @@ export function Modal({
 }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => lockBackgroundScroll(), []);
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -101,26 +159,26 @@ export function Modal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/60 p-4"
     >
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface p-4 text-foreground shadow-xl outline-none"
+        className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-4 text-foreground shadow-xl outline-none"
       >
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <h3 id={titleId} className="text-lg font-semibold">
             {title}
           </h3>
-          {/* <button
+          <button
             type="button"
             onClick={onClose}
             disabled={disableClose}
             aria-label="Close"
-            className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 disabled:opacity-50 dark:hover:bg-gray-800"
+            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Close
-          </button> */}
+            <CloseIcon />
+          </button>
         </div>
         {children}
       </div>
