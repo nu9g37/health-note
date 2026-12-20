@@ -16,3 +16,8 @@ export type BpLogInsert = Pick<BpLog, "systolic" | "diastolic"> &
 export interface BpLogWithImageUrl extends BpLog {
   imageUrl?: string | null;
 }
+
+export type BpTrendLog = Pick<
+  BpLog,
+  "id" | "systolic" | "diastolic" | "pulse" | "measured_at"
+>;

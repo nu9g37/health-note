@@ -7,10 +7,35 @@ import {
   type HistoryFilters,
   type HistorySort,
 } from "@/lib/bp/history-query";
+import {
+  DEFAULT_TRENDS_RANGE,
+  getTrendsRangeBounds,
+  type TrendsRange,
+} from "@/lib/bp/trends-query";
+import { splitTrendsLogsByPeriod } from "@/lib/bp/trends-stats";
 import { createSignedImageUrlMap } from "@/lib/bp/storage";
-import type { BpLog, BpLogWithImageUrl } from "@/types";
+import type { BpLog, BpLogWithImageUrl, BpTrendLog } from "@/types";
 
 export const BP_LOGS_PAGE_SIZE = 10;
+export const TRENDS_MAX_RECORDS = 1000;
+
+export interface TrendsBpLogsResult {
+  currentLogs: BpTrendLog[];
+  previousLogs: BpTrendLog[];
+  totalCount: number;
+  isTruncated: boolean;
+  isCurrentTruncated: boolean;
+  isPreviousTruncated: boolean;
+  range: TrendsRange;
+  currentStartIso: string | null;
+  previousStartIso: string | null;
+}
+
+export interface GetBpLogsForTrendsOptions {
+  range?: TrendsRange;
+  maxRecords?: number;
+  nowMs?: number;
+}
 
 export interface PaginatedBpLogs {
   logs: BpLogWithImageUrl[];
@@ -328,5 +353,68 @@ export async function getPaginatedBpLogs(
     pageSize: safePageSize,
     totalCount,
     totalPages,
+  };
+}
+
+/**
+ * Fetches lightweight BP readings (no images or signed URLs) for `/trends` in a single query,
+ * pulling twice the selected window for `7d`/`30d`/`90d` so previous-period deltas need no extra round-trip.
+ */
+export async function getBpLogsForTrends(
+  options: GetBpLogsForTrendsOptions = {},
+): Promise<TrendsBpLogsResult> {
+  const range = options.range ?? DEFAULT_TRENDS_RANGE;
+  const safeMaxRecords =
+    Number.isInteger(options.maxRecords) && (options.maxRecords as number) > 0
+      ? Math.min(options.maxRecords as number, TRENDS_MAX_RECORDS)
+      : TRENDS_MAX_RECORDS;
+  const bounds = getTrendsRangeBounds(range, options.nowMs);
+
+  const session = await getAuthSession();
+  if (session.kind !== "authenticated") {
+    return {
+      currentLogs: [],
+      previousLogs: [],
+      totalCount: 0,
+      isTruncated: false,
+      isCurrentTruncated: false,
+      isPreviousTruncated: false,
+      range,
+      currentStartIso: bounds.currentStartIso,
+      previousStartIso: bounds.previousStartIso,
+    };
+  }
+
+  let query = session.supabase
+    .from("blood_pressure_logs")
+    .select("id, systolic, diastolic, pulse, measured_at", { count: "exact" });
+
+  if (bounds.fetchFromIso) {
+    query = query.gte("measured_at", bounds.fetchFromIso);
+  }
+
+  // Fetch newest-first before reversing so truncation always preserves the latest readings.
+  const { data, count, error } = await query
+    .order("measured_at", { ascending: false })
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(safeMaxRecords);
+
+  if (error) throw new Error(error.message);
+
+  const descRows = (data ?? []) as BpTrendLog[];
+  const totalCount = count ?? descRows.length;
+  const isTruncated = totalCount > descRows.length;
+  const ascendingRows = [...descRows].reverse();
+
+  const split = splitTrendsLogsByPeriod(ascendingRows, bounds, isTruncated);
+
+  return {
+    ...split,
+    totalCount,
+    isTruncated,
+    range,
+    currentStartIso: bounds.currentStartIso,
+    previousStartIso: bounds.previousStartIso,
   };
 }
