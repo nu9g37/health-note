@@ -142,7 +142,6 @@ async function TrendsContent({
         currentLogs={currentLogs}
         previousLogs={previousLogs}
         range={range}
-        tzOffsetMinutes={tzOffsetMinutes}
         totalCount={totalCount}
         maxRecords={TRENDS_MAX_RECORDS}
         isCurrentTruncated={isCurrentTruncated}
