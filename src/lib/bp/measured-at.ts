@@ -33,10 +33,10 @@ function parseMeasuredDate(iso: string): Date | null {
 }
 
 /** Formats an ISO timestamp as a short local date (e.g. `Dec 19, 2026`). */
-export function formatMeasuredDate(iso: string): string {
+export function formatMeasuredDate(iso: string, locale?: string): string {
   const date = parseMeasuredDate(iso);
   if (!date) return iso;
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -44,20 +44,20 @@ export function formatMeasuredDate(iso: string): string {
 }
 
 /** Formats an ISO timestamp as a short local time without seconds (e.g. `12:30 AM`). */
-export function formatMeasuredTime(iso: string): string {
+export function formatMeasuredTime(iso: string, locale?: string): string {
   const date = parseMeasuredDate(iso);
   if (!date) return "";
-  return date.toLocaleTimeString(undefined, {
+  return date.toLocaleTimeString(locale, {
     hour: "numeric",
     minute: "2-digit",
   });
 }
 
 /** Formats an ISO timestamp as a short local date and time without seconds. */
-export function formatMeasuredDateTime(iso: string): string {
+export function formatMeasuredDateTime(iso: string, locale?: string): string {
   const date = parseMeasuredDate(iso);
   if (!date) return iso;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

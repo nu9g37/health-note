@@ -1,13 +1,13 @@
 export const TRENDS_RANGE_OPTIONS = [
-  { value: "7d", label: "7D" },
-  { value: "30d", label: "30D" },
-  { value: "90d", label: "90D" },
-  { value: "all", label: "All" },
+  { value: "7d" },
+  { value: "30d" },
+  { value: "90d" },
+  { value: "all" },
 ] as const;
 
 export const TRENDS_MODE_OPTIONS = [
-  { value: "raw", label: "All" },
-  { value: "daily", label: "Daily" },
+  { value: "raw" },
+  { value: "daily" },
 ] as const;
 
 export type TrendsRange = (typeof TRENDS_RANGE_OPTIONS)[number]["value"];

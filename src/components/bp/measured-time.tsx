@@ -1,6 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { getIntlLocale } from "@/i18n/config";
 import {
   formatMeasuredDate,
   formatMeasuredDateTime,
@@ -19,21 +21,25 @@ const subscribe = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-const FORMATTERS: Record<MeasuredTimeFormat, (iso: string) => string> = {
+const FORMATTERS: Record<
+  MeasuredTimeFormat,
+  (iso: string, locale: string) => string
+> = {
   date: formatMeasuredDate,
   time: formatMeasuredTime,
   datetime: formatMeasuredDateTime,
 };
 
 /**
- * Renders a measured-at timestamp in the browser's locale and timezone only
- * after hydration, preventing a UTC-to-local flash on SSR HTML.
+ * Renders a measured-at timestamp in the active app locale and browser timezone
+ * only after hydration, preventing a UTC-to-local flash on SSR HTML.
  */
 export function MeasuredTime({
   value,
   format = "datetime",
   className,
 }: MeasuredTimeProps) {
+  const intlLocale = getIntlLocale(useLocale());
   const isClient = useSyncExternalStore(
     subscribe,
     getClientSnapshot,
@@ -42,7 +48,7 @@ export function MeasuredTime({
 
   return (
     <time dateTime={value} className={className}>
-      {isClient ? FORMATTERS[format](value) : "\u00A0"}
+      {isClient ? FORMATTERS[format](value, intlLocale) : "\u00A0"}
     </time>
   );
 }

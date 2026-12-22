@@ -4,6 +4,16 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
+const INTL_LOCALES: Record<Locale, string> = {
+  en: "en-US",
+  th: "th-TH",
+};
+
+/** Maps an app locale to its `Intl` BCP 47 tag (Thai defaults to Buddhist Era via `th-TH`). */
+export function getIntlLocale(locale: string): string {
+  return isLocale(locale) ? INTL_LOCALES[locale] : INTL_LOCALES[DEFAULT_LOCALE];
+}
+
 export const LOCALE_COOKIE_NAME = "locale";
 
 export const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;

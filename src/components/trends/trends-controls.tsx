@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useOptimistic, useTransition } from "react";
 import {
   buildTrendsHref,
@@ -59,6 +60,7 @@ function SegmentedGroup<T extends string>({
 
 /** Inline range and aggregation controls synchronized with `/trends` URL query params. */
 export function TrendsControls() {
+  const t = useTranslations("trends.controls");
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -68,6 +70,18 @@ export function TrendsControls() {
     { range: urlQuery.range, mode: urlQuery.mode },
     (_current, next: { range: TrendsRange; mode: TrendsMode }) => next,
   );
+
+  const rangeOptions: readonly OptionItem<TrendsRange>[] =
+    TRENDS_RANGE_OPTIONS.map((option) => ({
+      value: option.value,
+      label: t(`rangeOptions.${option.value}`),
+    }));
+
+  const modeOptions: readonly OptionItem<TrendsMode>[] =
+    TRENDS_MODE_OPTIONS.map((option) => ({
+      value: option.value,
+      label: t(`modeOptions.${option.value}`),
+    }));
 
   function navigate(nextRange: TrendsRange, nextMode: TrendsMode) {
     const href = buildTrendsHref({
@@ -98,15 +112,15 @@ export function TrendsControls() {
     >
       <div className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] min-[460px]:items-end">
         <SegmentedGroup
-          legend="Range"
-          options={TRENDS_RANGE_OPTIONS}
+          legend={t("rangeLegend")}
+          options={rangeOptions}
           value={optimisticQuery.range}
           onChange={handleRangeChange}
           columnsClass="grid-cols-4"
         />
         <SegmentedGroup
-          legend="View"
-          options={TRENDS_MODE_OPTIONS}
+          legend={t("viewLegend")}
+          options={modeOptions}
           value={optimisticQuery.mode}
           onChange={handleModeChange}
           columnsClass="grid-cols-2"
@@ -114,7 +128,7 @@ export function TrendsControls() {
       </div>
       {isPending && (
         <p role="status" className="mt-2 text-right text-[11px] text-muted">
-          Updating...
+          {t("updating")}
         </p>
       )}
     </div>

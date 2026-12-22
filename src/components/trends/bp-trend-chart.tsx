@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
   CartesianGrid,
@@ -22,6 +23,7 @@ import {
   useIsMounted,
   type TrendChartDatum,
 } from "@/components/trends/trends-utils";
+import { getIntlLocale } from "@/i18n/config";
 import { BP_THRESHOLDS } from "@/lib/bp/classify";
 import type { TrendsMode } from "@/lib/bp/trends-query";
 import type { BpTrendLog } from "@/types";
@@ -32,11 +34,16 @@ function BpTooltipContent({
   active,
   payload,
   mode,
+  intlLocale,
 }: {
   active?: boolean;
   payload?: TooltipContentProps["payload"];
   mode: TrendsMode;
+  intlLocale: string;
 }) {
+  const tCharts = useTranslations("trends.charts");
+  const t = useTranslations("trends.charts.bp");
+
   if (!active || !payload || payload.length === 0) return null;
 
   const datum = payload[0]?.payload as TrendChartDatum | undefined;
@@ -46,11 +53,11 @@ function BpTooltipContent({
     <div className="rounded-lg border border-border bg-surface p-2.5 text-xs text-foreground shadow-lg">
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-muted">
-          {formatTooltipHeading(datum.measured_at, mode)}
+          {formatTooltipHeading(datum.measured_at, mode, intlLocale)}
         </span>
         {mode === "daily" && datum.count > 1 && (
           <span className="text-[11px] tabular-nums text-muted">
-            {datum.count} readings
+            {tCharts("readingCount", { count: datum.count })}
           </span>
         )}
       </div>
@@ -70,14 +77,18 @@ function BpTooltipContent({
         datum.minDiastolic !== undefined &&
         datum.maxDiastolic !== undefined && (
           <p className="mt-1 text-[11px] tabular-nums text-muted">
-            SYS {datum.minSystolic}&ndash;{datum.maxSystolic} &middot; DIA{" "}
-            {datum.minDiastolic}&ndash;{datum.maxDiastolic}
+            {t("tooltipSysDiaRange", {
+              minSys: datum.minSystolic,
+              maxSys: datum.maxSystolic,
+              minDia: datum.minDiastolic,
+              maxDia: datum.maxDiastolic,
+            })}
           </p>
         )}
 
       {datum.pulse !== null && (
         <p className="mt-1 text-[11px] tabular-nums text-muted">
-          Pulse {datum.pulse} bpm
+          {t("tooltipPulse", { pulse: datum.pulse })}
           {mode === "daily" &&
           datum.pulseCount > 1 &&
           datum.minPulse !== null &&
@@ -104,6 +115,8 @@ export function BpTrendChart({
   mode,
   tzOffsetMinutes,
 }: BpTrendChartProps) {
+  const t = useTranslations("trends.charts.bp");
+  const intlLocale = getIntlLocale(useLocale());
   const isMounted = useIsMounted();
   const effectiveTz = useEffectiveTzOffset(tzOffsetMinutes);
 
@@ -140,16 +153,16 @@ export function BpTrendChart({
 
   return (
     <section
-      aria-label="Blood pressure trend chart"
+      aria-label={t("ariaLabel")}
       className="rounded-xl border border-border bg-surface p-4 shadow-sm"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-foreground">
-            Blood Pressure
+            {t("title")}
           </h3>
           <p className="text-[11px] text-muted">
-            {mode === "daily" ? "Daily average (mmHg)" : "All readings (mmHg)"}
+            {mode === "daily" ? t("subtitleDaily") : t("subtitleRaw")}
           </p>
         </div>
 
@@ -159,14 +172,14 @@ export function BpTrendChart({
               aria-hidden="true"
               className="h-2.5 w-2.5 rounded-full bg-accent"
             />
-            <span>Systolic</span>
+            <span>{t("systolic")}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
               className="h-2.5 w-2.5 rounded-full bg-primary"
             />
-            <span>Diastolic</span>
+            <span>{t("diastolic")}</span>
           </span>
         </div>
       </div>
@@ -193,7 +206,7 @@ export function BpTrendChart({
                 scale="time"
                 domain={xDomain}
                 tickFormatter={(value: number) =>
-                  formatAxisDateTick(value, spanDays)
+                  formatAxisDateTick(value, spanDays, intlLocale)
                 }
                 tick={{ fill: "var(--muted)", fontSize: 11 }}
                 tickLine={false}
@@ -248,6 +261,7 @@ export function BpTrendChart({
                     active={active}
                     payload={payload}
                     mode={mode}
+                    intlLocale={intlLocale}
                   />
                 )}
               />
@@ -255,7 +269,7 @@ export function BpTrendChart({
               <Line
                 type="monotone"
                 dataKey="systolic"
-                name="Systolic"
+                name={t("systolic")}
                 stroke="var(--accent)"
                 strokeWidth={2}
                 dot={
@@ -274,7 +288,7 @@ export function BpTrendChart({
               <Line
                 type="monotone"
                 dataKey="diastolic"
-                name="Diastolic"
+                name={t("diastolic")}
                 stroke="var(--primary)"
                 strokeWidth={2}
                 dot={
@@ -301,17 +315,26 @@ export function BpTrendChart({
       </div>
 
       <p className="mt-2 text-[11px] text-muted">
-        Dashed guides: {BP_THRESHOLDS.elevated.systolic}/
-        {BP_THRESHOLDS.elevated.diastolic} Elevated &middot;{" "}
-        {BP_THRESHOLDS.high.systolic}/{BP_THRESHOLDS.high.diastolic} High
-        {showCrisisLine ? ` \u00b7 ${BP_THRESHOLDS.crisis.systolic}+ Crisis` : ""}
+        {t("guidesPrefix")}{" "}
+        {t("guideElevated", {
+          systolic: BP_THRESHOLDS.elevated.systolic,
+          diastolic: BP_THRESHOLDS.elevated.diastolic,
+        })}{" "}
+        &middot;{" "}
+        {t("guideHigh", {
+          systolic: BP_THRESHOLDS.high.systolic,
+          diastolic: BP_THRESHOLDS.high.diastolic,
+        })}
+        {showCrisisLine
+          ? ` \u00b7 ${t("guideCrisis", { systolic: BP_THRESHOLDS.crisis.systolic })}`
+          : ""}
       </p>
 
       {data.length === 1 && (
         <p className="mt-2 rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted">
           {mode === "daily" && logs.length > 1
-            ? `All ${logs.length} readings are on the same day. Switch View to All to inspect each reading.`
-            : "Only 1 reading in this range. Add more readings to draw a trend line."}
+            ? t("singleDayHint", { count: logs.length })
+            : t("singlePointHint")}
         </p>
       )}
     </section>

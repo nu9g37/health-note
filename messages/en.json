@@ -178,6 +178,86 @@
     "nextAriaLabel": "Next page",
     "pageAriaLabel": "Page {page}"
   },
+  "trends": {
+    "title": "Trends",
+    "empty": {
+      "noRecords": "No records yet.",
+      "noReadingsInDays": "No readings in the last {days} days.",
+      "allHint": "Add a blood pressure reading to start tracking your trends.",
+      "rangeHint": "Try switching to a wider range or add a new reading.",
+      "viewAllTime": "View all time",
+      "addFirstReading": "Add first reading",
+      "newRecord": "New record"
+    },
+    "controls": {
+      "rangeLegend": "Range",
+      "rangeOptions": {
+        "7d": "7D",
+        "30d": "30D",
+        "90d": "90D",
+        "all": "All"
+      },
+      "viewLegend": "View",
+      "modeOptions": {
+        "raw": "All",
+        "daily": "Daily"
+      },
+      "updating": "Updating..."
+    },
+    "summary": {
+      "prevPeriod": {
+        "7d": "prev 7D",
+        "30d": "prev 30D",
+        "90d": "prev 90D"
+      },
+      "truncatedCurrent": "Showing the latest {shown} of {total} readings (limit {max}).",
+      "truncatedPrevious": "Comparison with the previous period is hidden because the combined window exceeds {max} readings.",
+      "averageBp": "Average BP",
+      "averagePulse": "Average Pulse",
+      "bpMinMax": "BP Min–Max",
+      "readings": "Readings",
+      "vsPreviousBp": "{systolic} / {diastolic} vs {period}",
+      "vsPreviousPulse": "{pulse} bpm vs {period}",
+      "rangeBpm": "Range {min}–{max} bpm",
+      "noPulseRecorded": "No pulse recorded",
+      "sysLabel": "SYS",
+      "diaLabel": "DIA",
+      "previousCount": "{period}: {count}",
+      "allRecordedTime": "All recorded time",
+      "selectedWindow": "Selected window"
+    },
+    "charts": {
+      "readingCount": "{count, plural, one {# reading} other {# readings}}",
+      "bp": {
+        "ariaLabel": "Blood pressure trend chart",
+        "title": "Blood Pressure",
+        "subtitleDaily": "Daily average (mmHg)",
+        "subtitleRaw": "All readings (mmHg)",
+        "systolic": "Systolic",
+        "diastolic": "Diastolic",
+        "tooltipSysDiaRange": "SYS {minSys}–{maxSys} · DIA {minDia}–{maxDia}",
+        "tooltipPulse": "Pulse {pulse} bpm",
+        "guidesPrefix": "Dashed guides:",
+        "guideElevated": "{systolic}/{diastolic} Elevated",
+        "guideHigh": "{systolic}/{diastolic} High",
+        "guideCrisis": "{systolic}+ Crisis",
+        "singleDayHint": "All {count} readings are on the same day. Switch View to All to inspect each reading.",
+        "singlePointHint": "Only 1 reading in this range. Add more readings to draw a trend line."
+      },
+      "pulse": {
+        "ariaLabel": "Pulse trend chart",
+        "title": "Pulse",
+        "noReadings": "No pulse readings recorded in this range.",
+        "subtitleDaily": "Daily average (bpm)",
+        "subtitleRaw": "All readings (bpm)",
+        "legend": "Heart rate",
+        "tooltipRange": "Range {min}–{max} bpm",
+        "guides": "Dashed guides: {low}–{high} bpm typical resting range",
+        "singleDayHint": "All {count} pulse readings are on the same day. Switch View to All to inspect each reading.",
+        "singlePointHint": "Only 1 pulse reading in this range. Add more readings to draw a trend line."
+      }
+    }
+  },
   "auth": {
     "fields": {
       "email": "Email",

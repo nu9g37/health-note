@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import {
   CartesianGrid,
@@ -21,6 +22,7 @@ import {
   useIsMounted,
   type TrendChartDatum,
 } from "@/components/trends/trends-utils";
+import { getIntlLocale } from "@/i18n/config";
 import type { TrendsMode } from "@/lib/bp/trends-query";
 import type { BpTrendLog } from "@/types";
 
@@ -32,11 +34,16 @@ function PulseTooltipContent({
   active,
   payload,
   mode,
+  intlLocale,
 }: {
   active?: boolean;
   payload?: TooltipContentProps["payload"];
   mode: TrendsMode;
+  intlLocale: string;
 }) {
+  const tCharts = useTranslations("trends.charts");
+  const t = useTranslations("trends.charts.pulse");
+
   if (!active || !payload || payload.length === 0) return null;
 
   const datum = payload[0]?.payload as TrendChartDatum | undefined;
@@ -46,11 +53,11 @@ function PulseTooltipContent({
     <div className="rounded-lg border border-border bg-surface p-2.5 text-xs text-foreground shadow-lg">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-muted">
-          {formatTooltipHeading(datum.measured_at, mode)}
+          {formatTooltipHeading(datum.measured_at, mode, intlLocale)}
         </span>
         {mode === "daily" && datum.pulseCount > 1 && (
           <span className="text-[11px] tabular-nums text-muted">
-            {datum.pulseCount} readings
+            {tCharts("readingCount", { count: datum.pulseCount })}
           </span>
         )}
       </div>
@@ -67,7 +74,10 @@ function PulseTooltipContent({
         datum.maxPulse !== null &&
         datum.maxPulse !== undefined && (
           <p className="mt-0.5 text-[11px] tabular-nums text-muted">
-            Range {datum.minPulse}&ndash;{datum.maxPulse} bpm
+            {t("tooltipRange", {
+              min: datum.minPulse,
+              max: datum.maxPulse,
+            })}
           </p>
         )}
     </div>
@@ -86,6 +96,8 @@ export function PulseTrendChart({
   mode,
   tzOffsetMinutes,
 }: PulseTrendChartProps) {
+  const t = useTranslations("trends.charts.pulse");
+  const intlLocale = getIntlLocale(useLocale());
   const isMounted = useIsMounted();
   const effectiveTz = useEffectiveTzOffset(tzOffsetMinutes);
 
@@ -127,13 +139,11 @@ export function PulseTrendChart({
   if (data.length === 0) {
     return (
       <section
-        aria-label="Pulse trend chart"
+        aria-label={t("ariaLabel")}
         className="rounded-xl border border-border bg-surface p-4 shadow-sm"
       >
-        <h3 className="text-sm font-semibold text-foreground">Pulse</h3>
-        <p className="mt-1 text-xs text-muted">
-          No pulse readings recorded in this range.
-        </p>
+        <h3 className="text-sm font-semibold text-foreground">{t("title")}</h3>
+        <p className="mt-1 text-xs text-muted">{t("noReadings")}</p>
       </section>
     );
   }
@@ -142,14 +152,16 @@ export function PulseTrendChart({
 
   return (
     <section
-      aria-label="Pulse trend chart"
+      aria-label={t("ariaLabel")}
       className="rounded-xl border border-border bg-surface p-4 shadow-sm"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Pulse</h3>
+          <h3 className="text-sm font-semibold text-foreground">
+            {t("title")}
+          </h3>
           <p className="text-[11px] text-muted">
-            {mode === "daily" ? "Daily average (bpm)" : "All readings (bpm)"}
+            {mode === "daily" ? t("subtitleDaily") : t("subtitleRaw")}
           </p>
         </div>
 
@@ -158,7 +170,7 @@ export function PulseTrendChart({
             aria-hidden="true"
             className="h-2.5 w-2.5 rounded-full bg-secondary-text"
           />
-          <span>Heart rate</span>
+          <span>{t("legend")}</span>
         </span>
       </div>
 
@@ -184,7 +196,7 @@ export function PulseTrendChart({
                 scale="time"
                 domain={xDomain}
                 tickFormatter={(value: number) =>
-                  formatAxisDateTick(value, spanDays)
+                  formatAxisDateTick(value, spanDays, intlLocale)
                 }
                 tick={{ fill: "var(--muted)", fontSize: 11 }}
                 tickLine={false}
@@ -219,6 +231,7 @@ export function PulseTrendChart({
                     active={active}
                     payload={payload}
                     mode={mode}
+                    intlLocale={intlLocale}
                   />
                 )}
               />
@@ -226,7 +239,7 @@ export function PulseTrendChart({
               <Line
                 type="monotone"
                 dataKey="pulse"
-                name="Pulse"
+                name={t("title")}
                 stroke="var(--secondary-text)"
                 strokeWidth={2}
                 dot={
@@ -253,15 +266,14 @@ export function PulseTrendChart({
       </div>
 
       <p className="mt-2 text-[11px] text-muted">
-        Dashed guides: {RESTING_PULSE_LOW}&ndash;{RESTING_PULSE_HIGH} bpm
-        typical resting range
+        {t("guides", { low: RESTING_PULSE_LOW, high: RESTING_PULSE_HIGH })}
       </p>
 
       {data.length === 1 && (
         <p className="mt-2 rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted">
           {mode === "daily" && pulseLogsCount > 1
-            ? `All ${pulseLogsCount} pulse readings are on the same day. Switch View to All to inspect each reading.`
-            : "Only 1 pulse reading in this range. Add more readings to draw a trend line."}
+            ? t("singleDayHint", { count: pulseLogsCount })
+            : t("singlePointHint")}
         </p>
       )}
     </section>

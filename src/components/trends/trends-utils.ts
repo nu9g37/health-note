@@ -127,26 +127,33 @@ export function getTimeAxisDomain(
 export function formatAxisDateTick(
   timestampMs: number,
   spanDays: number,
+  locale?: string,
 ): string {
   const date = new Date(timestampMs);
   if (Number.isNaN(date.getTime())) return "";
 
   if (spanDays > 365) {
-    return date.toLocaleDateString(undefined, {
+    return date.toLocaleDateString(locale, {
       month: "short",
       year: "2-digit",
     });
   }
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
   });
 }
 
 /** Formats tooltip heading based on whether points represent individual readings or daily averages. */
-export function formatTooltipHeading(iso: string, mode: TrendsMode): string {
-  return mode === "daily" ? formatMeasuredDate(iso) : formatMeasuredDateTime(iso);
+export function formatTooltipHeading(
+  iso: string,
+  mode: TrendsMode,
+  locale?: string,
+): string {
+  return mode === "daily"
+    ? formatMeasuredDate(iso, locale)
+    : formatMeasuredDateTime(iso, locale);
 }
 
 /** Formats a signed numeric delta with neutral directional arrows. */

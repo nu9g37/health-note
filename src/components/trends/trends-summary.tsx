@@ -1,17 +1,13 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { BpStatusBadge } from "@/components/bp/bp-status-badge";
 import { formatDelta } from "@/components/trends/trends-utils";
+import { getIntlLocale } from "@/i18n/config";
 import type { TrendsRange } from "@/lib/bp/trends-query";
 import { computeBpDelta, computeBpSummary } from "@/lib/bp/trends-stats";
 import type { BpTrendLog } from "@/types";
-
-const PREVIOUS_PERIOD_LABEL: Partial<Record<TrendsRange, string>> = {
-  "7d": "prev 7D",
-  "30d": "prev 30D",
-  "90d": "prev 90D",
-};
 
 interface TrendsSummaryProps {
   currentLogs: readonly BpTrendLog[];
@@ -33,6 +29,9 @@ export function TrendsSummary({
   isCurrentTruncated,
   isPreviousTruncated,
 }: TrendsSummaryProps) {
+  const t = useTranslations("trends.summary");
+  const intlLocale = getIntlLocale(useLocale());
+
   const summary = useMemo(() => computeBpSummary(currentLogs), [currentLogs]);
   const previousSummary = useMemo(
     () => computeBpSummary(previousLogs),
@@ -43,7 +42,7 @@ export function TrendsSummary({
     [summary, previousSummary],
   );
 
-  const prevLabel = PREVIOUS_PERIOD_LABEL[range];
+  const prevLabel = range === "all" ? null : t(`prevPeriod.${range}`);
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,14 +52,22 @@ export function TrendsSummary({
           className="rounded-lg border border-border bg-surface-subtle/70 px-3 py-2 text-xs text-muted"
         >
           {isCurrentTruncated
-            ? `Showing the latest ${currentLogs.length.toLocaleString()} of ${totalCount.toLocaleString()} readings (limit ${maxRecords.toLocaleString()}).`
-            : `Comparison with the previous period is hidden because the combined window exceeds ${maxRecords.toLocaleString()} readings.`}
+            ? t("truncatedCurrent", {
+                shown: currentLogs.length.toLocaleString(intlLocale),
+                total: totalCount.toLocaleString(intlLocale),
+                max: maxRecords.toLocaleString(intlLocale),
+              })
+            : t("truncatedPrevious", {
+                max: maxRecords.toLocaleString(intlLocale),
+              })}
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-surface p-3.5 shadow-sm">
-          <span className="text-xs font-medium text-muted">Average BP</span>
+          <span className="text-xs font-medium text-muted">
+            {t("averageBp")}
+          </span>
           {summary.avgSystolic !== null && summary.avgDiastolic !== null ? (
             <>
               <div className="flex flex-wrap items-baseline gap-x-1">
@@ -77,8 +84,11 @@ export function TrendsSummary({
               </div>
               {delta && prevLabel && (
                 <p className="text-[11px] tabular-nums text-muted">
-                  {formatDelta(delta.systolic)} / {formatDelta(delta.diastolic)}{" "}
-                  vs {prevLabel}
+                  {t("vsPreviousBp", {
+                    systolic: formatDelta(delta.systolic),
+                    diastolic: formatDelta(delta.diastolic),
+                    period: prevLabel,
+                  })}
                 </p>
               )}
             </>
@@ -88,7 +98,9 @@ export function TrendsSummary({
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-surface p-3.5 shadow-sm">
-          <span className="text-xs font-medium text-muted">Average Pulse</span>
+          <span className="text-xs font-medium text-muted">
+            {t("averagePulse")}
+          </span>
           {summary.avgPulse !== null ? (
             <>
               <div className="flex flex-wrap items-baseline gap-x-1">
@@ -98,34 +110,42 @@ export function TrendsSummary({
                 <span className="text-xs text-muted">bpm</span>
               </div>
               <p className="text-[11px] tabular-nums text-muted">
-                Range {summary.minPulse}&ndash;{summary.maxPulse} bpm
+                {t("rangeBpm", {
+                  min: summary.minPulse ?? 0,
+                  max: summary.maxPulse ?? 0,
+                })}
               </p>
               {delta && delta.pulse !== null && prevLabel && (
                 <p className="text-[11px] tabular-nums text-muted">
-                  {formatDelta(delta.pulse)} bpm vs {prevLabel}
+                  {t("vsPreviousPulse", {
+                    pulse: formatDelta(delta.pulse),
+                    period: prevLabel,
+                  })}
                 </p>
               )}
             </>
           ) : (
             <>
               <span className="text-xl font-semibold text-muted">&mdash;</span>
-              <p className="text-[11px] text-muted">No pulse recorded</p>
+              <p className="text-[11px] text-muted">{t("noPulseRecorded")}</p>
             </>
           )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-surface p-3.5 shadow-sm">
-          <span className="text-xs font-medium text-muted">BP Min&ndash;Max</span>
+          <span className="text-xs font-medium text-muted">
+            {t("bpMinMax")}
+          </span>
           <div className="mt-0.5 flex flex-col gap-0.5 text-xs tabular-nums">
             <p className="text-foreground">
-              <span className="text-muted">SYS </span>
+              <span className="text-muted">{t("sysLabel")} </span>
               <span className="font-semibold">
                 {summary.minSystolic}&ndash;{summary.maxSystolic}
               </span>
               <span className="ml-1 text-[11px] text-muted">mmHg</span>
             </p>
             <p className="text-foreground">
-              <span className="text-muted">DIA </span>
+              <span className="text-muted">{t("diaLabel")} </span>
               <span className="font-semibold">
                 {summary.minDiastolic}&ndash;{summary.maxDiastolic}
               </span>
@@ -135,16 +155,21 @@ export function TrendsSummary({
         </div>
 
         <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-surface p-3.5 shadow-sm">
-          <span className="text-xs font-medium text-muted">Readings</span>
+          <span className="text-xs font-medium text-muted">
+            {t("readings")}
+          </span>
           <span className="text-xl font-bold tabular-nums text-foreground">
-            {summary.count.toLocaleString()}
+            {summary.count.toLocaleString(intlLocale)}
           </span>
           <p className="text-[11px] tabular-nums text-muted">
             {delta && prevLabel
-              ? `${prevLabel}: ${delta.previousCount.toLocaleString()}`
+              ? t("previousCount", {
+                  period: prevLabel,
+                  count: delta.previousCount.toLocaleString(intlLocale),
+                })
               : range === "all"
-                ? "All recorded time"
-                : "Selected window"}
+                ? t("allRecordedTime")
+                : t("selectedWindow")}
           </p>
         </div>
       </div>

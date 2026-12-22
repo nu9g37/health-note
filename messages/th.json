@@ -178,6 +178,86 @@
     "nextAriaLabel": "หน้าถัดไป",
     "pageAriaLabel": "หน้า {page}"
   },
+  "trends": {
+    "title": "แนวโน้ม",
+    "empty": {
+      "noRecords": "ยังไม่มีรายการบันทึก",
+      "noReadingsInDays": "ไม่มีข้อมูลในช่วง {days} วันที่ผ่านมา",
+      "allHint": "เพิ่มบันทึกค่าความดันโลหิตเพื่อเริ่มติดตามแนวโน้มของคุณ",
+      "rangeHint": "ลองขยายช่วงเวลาให้กว้างขึ้นหรือเพิ่มบันทึกใหม่",
+      "viewAllTime": "ดูทั้งหมด",
+      "addFirstReading": "เพิ่มบันทึกแรก",
+      "newRecord": "บันทึกค่าใหม่"
+    },
+    "controls": {
+      "rangeLegend": "ช่วงเวลา",
+      "rangeOptions": {
+        "7d": "7 วัน",
+        "30d": "30 วัน",
+        "90d": "90 วัน",
+        "all": "ทั้งหมด"
+      },
+      "viewLegend": "มุมมอง",
+      "modeOptions": {
+        "raw": "ทั้งหมด",
+        "daily": "รายวัน"
+      },
+      "updating": "กำลังอัปเดต..."
+    },
+    "summary": {
+      "prevPeriod": {
+        "7d": "7 วันก่อนหน้า",
+        "30d": "30 วันก่อนหน้า",
+        "90d": "90 วันก่อนหน้า"
+      },
+      "truncatedCurrent": "แสดงข้อมูลล่าสุด {shown} จาก {total} รายการ (จำกัด {max} รายการ)",
+      "truncatedPrevious": "ซ่อนการเปรียบเทียบกับช่วงก่อนหน้าเนื่องจากข้อมูลรวมเกิน {max} รายการ",
+      "averageBp": "ความดันเฉลี่ย",
+      "averagePulse": "ชีพจรเฉลี่ย",
+      "bpMinMax": "ความดัน ต่ำสุด–สูงสุด",
+      "readings": "จำนวนบันทึก",
+      "vsPreviousBp": "{systolic} / {diastolic} เทียบ {period}",
+      "vsPreviousPulse": "{pulse} bpm เทียบ {period}",
+      "rangeBpm": "ช่วง {min}–{max} bpm",
+      "noPulseRecorded": "ไม่มีการบันทึกชีพจร",
+      "sysLabel": "ตัวบน",
+      "diaLabel": "ตัวล่าง",
+      "previousCount": "{period}: {count}",
+      "allRecordedTime": "ข้อมูลทั้งหมดที่บันทึก",
+      "selectedWindow": "ช่วงเวลาที่เลือก"
+    },
+    "charts": {
+      "readingCount": "{count} รายการ",
+      "bp": {
+        "ariaLabel": "กราฟแนวโน้มความดันโลหิต",
+        "title": "ความดันโลหิต",
+        "subtitleDaily": "ค่าเฉลี่ยรายวัน (mmHg)",
+        "subtitleRaw": "ทุกค่าที่บันทึก (mmHg)",
+        "systolic": "ตัวบน",
+        "diastolic": "ตัวล่าง",
+        "tooltipSysDiaRange": "ตัวบน {minSys}–{maxSys} · ตัวล่าง {minDia}–{maxDia}",
+        "tooltipPulse": "ชีพจร {pulse} bpm",
+        "guidesPrefix": "เส้นประเกณฑ์:",
+        "guideElevated": "{systolic}/{diastolic} เริ่มสูง",
+        "guideHigh": "{systolic}/{diastolic} สูง",
+        "guideCrisis": "{systolic}+ วิกฤต",
+        "singleDayHint": "ข้อมูลทั้ง {count} รายการอยู่ในวันเดียวกัน เปลี่ยนมุมมองเป็น \"ทั้งหมด\" เพื่อดูแยกแต่ละครั้ง",
+        "singlePointHint": "มีข้อมูลเพียง 1 รายการในช่วงนี้ เพิ่มข้อมูลเพื่อสร้างเส้นแนวโน้ม"
+      },
+      "pulse": {
+        "ariaLabel": "กราฟแนวโน้มชีพจร",
+        "title": "ชีพจร",
+        "noReadings": "ไม่มีข้อมูลชีพจรในช่วงเวลานี้",
+        "subtitleDaily": "ค่าเฉลี่ยรายวัน (bpm)",
+        "subtitleRaw": "ทุกค่าที่บันทึก (bpm)",
+        "legend": "อัตราการเต้นหัวใจ",
+        "tooltipRange": "ช่วง {min}–{max} bpm",
+        "guides": "เส้นประเกณฑ์: {low}–{high} bpm ช่วงปกติขณะพัก",
+        "singleDayHint": "ข้อมูลชีพจรทั้ง {count} รายการอยู่ในวันเดียวกัน เปลี่ยนมุมมองเป็น \"ทั้งหมด\" เพื่อดูแยกแต่ละครั้ง",
+        "singlePointHint": "มีข้อมูลชีพจรเพียง 1 รายการในช่วงนี้ เพิ่มข้อมูลเพื่อสร้างเส้นแนวโน้ม"
+      }
+    }
+  },
   "auth": {
     "fields": {
       "email": "อีเมล",

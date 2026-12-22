@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { BpTrendChart } from "@/components/trends/bp-trend-chart";
 import { PulseTrendChart } from "@/components/trends/pulse-trend-chart";
@@ -49,13 +50,14 @@ function TrendLineIcon() {
   );
 }
 
-function TrendsEmptyState({
+async function TrendsEmptyState({
   range,
   tzOffsetMinutes,
 }: {
   range: TrendsRange;
   tzOffsetMinutes?: number;
 }) {
+  const t = await getTranslations("trends.empty");
   const isAllRange = range === "all";
   const allTimeHref = buildTrendsHref({
     range: "all",
@@ -71,13 +73,11 @@ function TrendsEmptyState({
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-foreground">
           {isAllRange
-            ? "No records yet."
-            : `No readings in the last ${TRENDS_RANGE_DAYS[range]} days.`}
+            ? t("noRecords")
+            : t("noReadingsInDays", { days: TRENDS_RANGE_DAYS[range] })}
         </p>
         <p className="text-xs text-muted">
-          {isAllRange
-            ? "Add a blood pressure reading to start tracking your trends."
-            : "Try switching to a wider range or add a new reading."}
+          {isAllRange ? t("allHint") : t("rangeHint")}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -86,24 +86,28 @@ function TrendsEmptyState({
             href={allTimeHref}
             className={`rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle ${FOCUS_RING_CLASS}`}
           >
-            View all time
+            {t("viewAllTime")}
           </Link>
         )}
         <Link
           href="/dashboard"
           className={`rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover ${FOCUS_RING_CLASS}`}
         >
-          {isAllRange ? "Add first reading" : "New record"}
+          {isAllRange ? t("addFirstReading") : t("newRecord")}
         </Link>
       </div>
     </div>
   );
 }
 
-export default function TrendsPage({ searchParams }: PageProps<"/trends">) {
+export default async function TrendsPage({
+  searchParams,
+}: PageProps<"/trends">) {
+  const t = await getTranslations("trends");
+
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Trends</h2>
+      <h2 className="text-lg font-semibold">{t("title")}</h2>
       <Suspense fallback={<TrendsControlsFallback />}>
         <TrendsControls />
       </Suspense>
