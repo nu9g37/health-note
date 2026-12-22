@@ -12,15 +12,15 @@ export const HISTORY_STATUS_OPTIONS: readonly {
 ];
 
 export const HISTORY_IMAGE_OPTIONS = [
-  { value: "all", label: "All" },
-  { value: "with", label: "With image" },
-  { value: "without", label: "Without image" },
+  { value: "all" },
+  { value: "with" },
+  { value: "without" },
 ] as const;
 
 export const HISTORY_SORT_OPTIONS = [
-  { value: "date", label: "Date" },
-  { value: "bp", label: "BP" },
-  { value: "pulse", label: "Pulse" },
+  { value: "date" },
+  { value: "bp" },
+  { value: "pulse" },
 ] as const;
 
 export type HistoryImageFilter =

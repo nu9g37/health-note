@@ -2,7 +2,11 @@
   "common": {
     "appName": "Health Note",
     "loading": "กำลังโหลด...",
-    "all": "ทั้งหมด"
+    "all": "ทั้งหมด",
+    "cancel": "ยกเลิก",
+    "close": "ปิด",
+    "edit": "แก้ไข",
+    "delete": "ลบ"
   },
   "nav": {
     "ariaLabel": "เมนูหลัก",
@@ -37,6 +41,142 @@
       "error": "ไม่สามารถเปลี่ยนภาษาได้ กรุณาลองใหม่อีกครั้ง"
     },
     "signOut": "ออกจากระบบ"
+  },
+  "dashboard": {
+    "newRecord": "บันทึกค่าใหม่",
+    "recentHistory": "ประวัติ 5 รายการล่าสุด",
+    "viewAll": "ดูทั้งหมด"
+  },
+  "history": {
+    "title": "ประวัติ",
+    "emptyFiltered": "ไม่พบรายการที่ตรงกับตัวกรอง",
+    "empty": "ยังไม่มีรายการบันทึก"
+  },
+  "historyControls": {
+    "title": "กรองและเรียงลำดับ",
+    "activeCount": "ใช้อยู่ {count} ตัวกรอง",
+    "updating": "กำลังอัปเดต...",
+    "show": "แสดง",
+    "hide": "ซ่อน",
+    "filterSection": "ตัวกรอง",
+    "statusLegend": "สถานะ",
+    "measuredAtLegend": "เวลาที่วัด",
+    "from": "ตั้งแต่",
+    "to": "ถึง",
+    "fromAriaLabel": "เวลาที่วัดตั้งแต่",
+    "toAriaLabel": "เวลาที่วัดถึง",
+    "imageLegend": "รูปภาพ",
+    "imageOptions": {
+      "all": "ทั้งหมด",
+      "with": "มีรูป",
+      "without": "ไม่มีรูป"
+    },
+    "clearFilters": "ล้างตัวกรอง",
+    "sortSection": "เรียงลำดับ",
+    "sortByLegend": "เรียงตาม",
+    "sortOptions": {
+      "date": "วันที่",
+      "bp": "ความดัน",
+      "pulse": "ชีพจร"
+    },
+    "orderLegend": "ลำดับ",
+    "dateOrder": {
+      "desc": "ใหม่สุด",
+      "asc": "เก่าสุด"
+    },
+    "order": {
+      "asc": "น้อยไปมาก",
+      "desc": "มากไปน้อย"
+    },
+    "numericOrder": {
+      "desc": "สูง–ต่ำ",
+      "asc": "ต่ำ–สูง"
+    },
+    "sortSummary": "{field} ({direction})"
+  },
+  "bpForm": {
+    "readings": "ค่าที่วัดได้",
+    "systolic": "ตัวบน",
+    "diastolic": "ตัวล่าง",
+    "pulse": "ชีพจร",
+    "optional": "ไม่บังคับ",
+    "crisisAlert": "อยู่ในช่วงความดันสูงวิกฤต (ตัวบน ≥{crisisSys} หรือ ตัวล่าง ≥{crisisDia} mmHg) กรุณาพัก 5 นาทีแล้ววัดซ้ำ และรีบพบแพทย์หากมีอาการผิดปกติ",
+    "measuredAt": "เวลาที่วัด",
+    "measuredAtHint": "ไม่บังคับ · ใช้เวลาปัจจุบันเป็นค่าเริ่มต้น",
+    "image": "รูปภาพ",
+    "imageHint": "ไม่บังคับ · ไม่เกิน 5 MB",
+    "compressing": "กำลังบีบอัดรูปภาพ...",
+    "attachPhoto": "แนบรูปหน้าจอเครื่องวัด",
+    "allowedFormats": "JPEG, PNG, WebP หรือ HEIC",
+    "previewAlt": "ตัวอย่างรูปเครื่องวัดความดัน",
+    "noPreview": "ไม่มีตัวอย่าง",
+    "attached": "แนบแล้ว",
+    "compressedSuffix": " · บีบอัดแล้ว",
+    "existingImageAttached": "แนบรูปภาพเดิมอยู่",
+    "previewUnavailable": "แสดงตัวอย่างไม่ได้",
+    "linkUnavailable": "ลิงก์ใช้งานไม่ได้",
+    "savedWithRecord": "บันทึกไว้กับรายการนี้",
+    "replace": "เปลี่ยนรูป",
+    "remove": "ลบออก",
+    "existingLinkExpired": "ลิงก์ชั่วคราวอาจหมดอายุหรือเบราว์เซอร์ไม่รองรับไฟล์รูปแบบนี้",
+    "existingLinkUnavailable": "ไม่สามารถโหลดลิงก์รูปภาพชั่วคราวได้",
+    "refreshing": "กำลังรีเฟรช...",
+    "refreshLink": "รีเฟรชลิงก์",
+    "pendingRemoval": "รูปภาพจะถูกลบเมื่อกดบันทึก",
+    "uploadNew": "อัปโหลดใหม่",
+    "undo": "เลิกทำ",
+    "imageSource": {
+      "label": "เลือกแหล่งรูปภาพ",
+      "takePhoto": "ถ่ายรูป",
+      "chooseFile": "เลือกไฟล์"
+    },
+    "saved": "บันทึกข้อมูลเรียบร้อย",
+    "savedWithReading": "บันทึกข้อมูลเรียบร้อย ({systolic}/{diastolic} mmHg)",
+    "savedWithReadingAndPulse": "บันทึกข้อมูลเรียบร้อย ({systolic}/{diastolic} mmHg · ชีพจร {pulse} bpm)",
+    "dismiss": "ปิด",
+    "dismissAriaLabel": "ปิดข้อความยืนยัน",
+    "saving": "กำลังบันทึก...",
+    "saveChanges": "บันทึกการแก้ไข",
+    "save": "บันทึก"
+  },
+  "bpTable": {
+    "emptyDefault": "ยังไม่มีรายการบันทึก",
+    "columns": {
+      "date": "วันที่",
+      "bp": "ความดัน",
+      "pulse": "ชีพจร",
+      "status": "สถานะ",
+      "image": "รูปภาพ",
+      "actions": "การทำงาน"
+    },
+    "pulseWithUnit": "ชีพจร {pulse} bpm",
+    "imageUnavailable": "ไม่สามารถโหลดรูปได้",
+    "unavailable": "ใช้งานไม่ได้",
+    "notRecorded": "ไม่ได้บันทึก",
+    "noImage": "ไม่มีรูปภาพ",
+    "viewImageAriaLabel": "ดูรูปภาพสำหรับค่าความดัน {systolic}/{diastolic}",
+    "imageAlt": "ค่าความดัน {systolic}/{diastolic}",
+    "editModalTitle": "แก้ไขรายการ",
+    "imageModalTitle": "รูปภาพค่าความดัน",
+    "previewFailed": "ไม่สามารถแสดงตัวอย่างรูปนี้ในเบราว์เซอร์ได้ (อาจไม่รองรับรูปแบบไฟล์ หรือลิงก์ชั่วคราวหมดอายุแล้ว)",
+    "openDownload": "เปิด / ดาวน์โหลด",
+    "refreshLink": "รีเฟรชลิงก์"
+  },
+  "deleteDialog": {
+    "title": "ลบรายการ",
+    "description": "คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้? การกระทำนี้ไม่สามารถย้อนกลับได้",
+    "pulseInline": " · ชีพจร {pulse}",
+    "deleting": "กำลังลบ..."
+  },
+  "pagination": {
+    "ariaLabel": "การแบ่งหน้า",
+    "showingSingle": "แสดงรายการที่ {start} จาก {total} รายการ",
+    "showingRange": "แสดงรายการที่ {start}–{end} จาก {total} รายการ",
+    "previous": "ก่อนหน้า",
+    "previousAriaLabel": "หน้าก่อนหน้า",
+    "next": "ถัดไป",
+    "nextAriaLabel": "หน้าถัดไป",
+    "pageAriaLabel": "หน้า {page}"
   },
   "auth": {
     "fields": {

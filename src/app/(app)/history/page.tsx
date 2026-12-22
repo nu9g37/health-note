@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import {
   BpHistoryControls,
@@ -19,14 +20,23 @@ import {
   getPaginatedBpLogs,
 } from "@/lib/queries/bp-logs";
 
-export default function HistoryPage({ searchParams }: PageProps<"/history">) {
+export default async function HistoryPage({
+  searchParams,
+}: PageProps<"/history">) {
+  const [t, tCommon] = await Promise.all([
+    getTranslations("history"),
+    getTranslations("common"),
+  ]);
+
   return (
     <section>
-      <h2 className="mb-2 text-lg font-semibold">History</h2>
+      <h2 className="mb-2 text-lg font-semibold">{t("title")}</h2>
       <Suspense fallback={<BpHistoryControlsFallback />}>
         <BpHistoryControls />
       </Suspense>
-      <Suspense fallback={<p className="text-sm text-muted">Loading...</p>}>
+      <Suspense
+        fallback={<p className="text-sm text-muted">{tCommon("loading")}</p>}
+      >
         <HistoryContent searchParams={searchParams} />
       </Suspense>
     </section>
@@ -37,7 +47,10 @@ async function HistoryContent({
   searchParams,
 }: Pick<PageProps<"/history">, "searchParams">) {
   await connection();
-  await requireAuthenticatedSession();
+  const [, t] = await Promise.all([
+    requireAuthenticatedSession(),
+    getTranslations("history"),
+  ]);
 
   const resolvedSearchParams = await searchParams;
   const { page: requestedPage, filters, sort } =
@@ -58,11 +71,7 @@ async function HistoryContent({
     <>
       <BpTable
         logs={logs}
-        emptyMessage={
-          hasFilters
-            ? "No records match the current filters."
-            : "No records yet."
-        }
+        emptyMessage={hasFilters ? t("emptyFiltered") : t("empty")}
       />
       <Pagination
         currentPage={page}

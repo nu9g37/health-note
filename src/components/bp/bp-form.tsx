@@ -126,7 +126,9 @@ const SAVE_NOTICE_DURATION_MS = 5000;
 
 interface SaveNotice {
   id: number;
-  message: string;
+  systolic?: string;
+  diastolic?: string;
+  pulse?: string;
 }
 
 const FOCUS_RING_CLASS =
@@ -260,23 +262,24 @@ function ImageSourceChooser({
   onSelectFile,
   onCancel,
 }: ImageSourceChooserProps) {
+  const t = useTranslations("bpForm.imageSource");
+  const tCommon = useTranslations("common");
+
   return (
     <div
       role="group"
-      aria-label="Choose image source"
+      aria-label={t("label")}
       className="flex flex-col gap-2 rounded-lg border border-border bg-background p-2.5"
     >
       <div className="flex items-center justify-between gap-2 px-0.5">
-        <span className="text-xs font-medium text-muted">
-          Choose image source
-        </span>
+        <span className="text-xs font-medium text-muted">{t("label")}</span>
         <button
           type="button"
           onClick={onCancel}
           disabled={disabled}
           className={`cursor-pointer text-xs font-medium text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
         >
-          Cancel
+          {tCommon("cancel")}
         </button>
       </div>
 
@@ -289,7 +292,7 @@ function ImageSourceChooser({
           className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
         >
           <CameraIcon className="h-4 w-4 shrink-0 text-primary-text" />
-          <span>Take photo</span>
+          <span>{t("takePhoto")}</span>
         </button>
         <button
           type="button"
@@ -298,7 +301,7 @@ function ImageSourceChooser({
           className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
         >
           <PhotoIcon className="h-4 w-4 shrink-0 text-muted" />
-          <span>Choose file</span>
+          <span>{t("chooseFile")}</span>
         </button>
       </div>
     </div>
@@ -336,13 +339,15 @@ function ReadingField({
   paddingRightClass,
   onChange,
 }: ReadingFieldProps) {
+  const t = useTranslations("bpForm");
+
   return (
     <label className={`flex min-w-0 flex-col gap-1 ${className}`}>
       <span className="flex items-center justify-between gap-1 text-xs font-medium text-muted">
         <span>{label}</span>
         {optional && (
           <span className="text-[11px] font-normal text-muted/80">
-            Optional
+            {t("optional")}
           </span>
         )}
       </span>
@@ -412,6 +417,8 @@ export function BpForm({
   const [compressing, setCompressing] = useState(false);
   const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [showImageSourcePicker, setShowImageSourcePicker] = useState(false);
+  const t = useTranslations("bpForm");
+  const tCommon = useTranslations("common");
   const tValidationBp = useTranslations("errors.validation.bp");
   const tImageErrors = useTranslations("errors.image");
   const [imageError, setImageError] = useState<BpImageErrorKey | null>(null);
@@ -434,15 +441,18 @@ export function BpForm({
         const savedSystolic = formData.get("systolic");
         const savedDiastolic = formData.get("diastolic");
         const savedPulse = formData.get("pulse");
-        const pulseText =
+        const systolic =
+          typeof savedSystolic === "string" && savedSystolic.trim()
+            ? savedSystolic.trim()
+            : undefined;
+        const diastolic =
+          typeof savedDiastolic === "string" && savedDiastolic.trim()
+            ? savedDiastolic.trim()
+            : undefined;
+        const pulse =
           typeof savedPulse === "string" && savedPulse.trim()
-            ? ` · Pulse ${savedPulse.trim()} bpm`
-            : "";
-        const readingText =
-          typeof savedSystolic === "string" &&
-          typeof savedDiastolic === "string"
-            ? ` (${savedSystolic.trim()}/${savedDiastolic.trim()} mmHg${pulseText})`
-            : "";
+            ? savedPulse.trim()
+            : undefined;
 
         compressionRequestRef.current += 1;
         formRef.current?.reset();
@@ -458,7 +468,9 @@ export function BpForm({
         saveNoticeSeqRef.current += 1;
         setSaveNotice({
           id: saveNoticeSeqRef.current,
-          message: `Record saved${readingText}.`,
+          systolic,
+          diastolic,
+          pulse,
         });
       }
       return result;
@@ -702,6 +714,21 @@ export function BpForm({
     ? classifyBp(previewSystolic, previewDiastolic)
     : null;
 
+  const saveNoticeText = saveNotice
+    ? saveNotice.systolic && saveNotice.diastolic && saveNotice.pulse
+      ? t("savedWithReadingAndPulse", {
+          systolic: saveNotice.systolic,
+          diastolic: saveNotice.diastolic,
+          pulse: saveNotice.pulse,
+        })
+      : saveNotice.systolic && saveNotice.diastolic
+        ? t("savedWithReading", {
+            systolic: saveNotice.systolic,
+            diastolic: saveNotice.diastolic,
+          })
+        : t("saved")
+    : null;
+
   return (
     <form
       ref={formRef}
@@ -718,7 +745,7 @@ export function BpForm({
         <div className="flex min-h-6 items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
             <PulseIcon />
-            <span>Readings</span>
+            <span>{t("readings")}</span>
           </span>
           {canShowPreviewBadge && (
             <BpStatusBadge
@@ -731,7 +758,7 @@ export function BpForm({
         <div className="grid grid-cols-2 gap-2.5 min-[420px]:grid-cols-3 sm:gap-3">
           <ReadingField
             name="systolic"
-            label="Systolic"
+            label={t("systolic")}
             unit="mmHg"
             placeholder="120"
             min={READING_LIMITS.systolic.min}
@@ -743,7 +770,7 @@ export function BpForm({
           />
           <ReadingField
             name="diastolic"
-            label="Diastolic"
+            label={t("diastolic")}
             unit="mmHg"
             placeholder="80"
             min={READING_LIMITS.diastolic.min}
@@ -755,7 +782,7 @@ export function BpForm({
           />
           <ReadingField
             name="pulse"
-            label="Pulse"
+            label={t("pulse")}
             unit="bpm"
             placeholder="70"
             min={READING_LIMITS.pulse.min}
@@ -772,10 +799,10 @@ export function BpForm({
             role="alert"
             className="rounded-lg border border-red-700/35 bg-red-700/10 px-3 py-2 text-xs font-medium text-red-800 dark:border-red-400/45 dark:bg-red-500/15 dark:text-red-200"
           >
-            Hypertensive crisis range (SYS &ge;{BP_THRESHOLDS.crisis.systolic}{" "}
-            or DIA &ge;{BP_THRESHOLDS.crisis.diastolic} mmHg). Re-check after
-            resting 5 minutes, and seek urgent medical care if you have
-            symptoms.
+            {t("crisisAlert", {
+              crisisSys: BP_THRESHOLDS.crisis.systolic,
+              crisisDia: BP_THRESHOLDS.crisis.diastolic,
+            })}
           </p>
         )}
       </div>
@@ -788,11 +815,11 @@ export function BpForm({
               className="flex items-center gap-1.5 text-xs font-medium text-muted"
             >
               <ClockIcon />
-              <span>Measured at</span>
+              <span>{t("measuredAt")}</span>
             </label>
             {!isEditing && (
               <span className="text-[11px] text-muted">
-                Optional · defaults to now
+                {t("measuredAtHint")}
               </span>
             )}
           </div>
@@ -837,9 +864,9 @@ export function BpForm({
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
               <PhotoIcon />
-              <span>Image</span>
+              <span>{t("image")}</span>
             </span>
-            <span className="text-[11px] text-muted">Optional · max 5 MB</span>
+            <span className="text-[11px] text-muted">{t("imageHint")}</span>
           </div>
 
           <input
@@ -886,12 +913,10 @@ export function BpForm({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium text-foreground">
-                    {compressing
-                      ? "Compressing image..."
-                      : "Attach monitor photo"}
+                    {compressing ? t("compressing") : t("attachPhoto")}
                   </span>
                   <span className="block truncate text-xs text-muted">
-                    JPEG, PNG, WebP, or HEIC
+                    {t("allowedFormats")}
                   </span>
                 </span>
               </button>
@@ -904,7 +929,7 @@ export function BpForm({
                   {activePreviewUrl ? (
                     <BpImage
                       src={activePreviewUrl}
-                      alt="Blood pressure monitor preview"
+                      alt={t("previewAlt")}
                       width={56}
                       height={56}
                       onError={
@@ -915,13 +940,13 @@ export function BpForm({
                       className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover"
                       fallback={
                         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle px-1 text-center text-[11px] text-muted">
-                          No preview
+                          {t("noPreview")}
                         </span>
                       }
                     />
                   ) : (
                     <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle px-1 text-center text-[11px] text-muted">
-                      Attached
+                      {t("attached")}
                     </span>
                   )}
 
@@ -933,20 +958,22 @@ export function BpForm({
                         </p>
                         <p className="mt-0.5 text-[11px] text-muted">
                           {formatBytes(selectedImage.file.size)}
-                          {selectedImage.compressed ? " · compressed" : ""}
+                          {selectedImage.compressed
+                            ? t("compressedSuffix")
+                            : ""}
                         </p>
                       </>
                     ) : (
                       <>
                         <p className="text-xs font-medium text-foreground">
-                          Existing image attached
+                          {t("existingImageAttached")}
                         </p>
                         <p className="mt-0.5 text-[11px] text-muted">
                           {existingImagePreviewFailed
                             ? activePreviewUrl
-                              ? "Preview unavailable"
-                              : "Link unavailable"
-                            : "Saved with this record"}
+                              ? t("previewUnavailable")
+                              : t("linkUnavailable")
+                            : t("savedWithRecord")}
                         </p>
                       </>
                     )}
@@ -960,7 +987,7 @@ export function BpForm({
                     disabled={pending || compressing}
                     className={`cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
                   >
-                    {compressing ? "..." : "Replace"}
+                    {compressing ? "..." : t("replace")}
                   </button>
                   <button
                     type="button"
@@ -968,7 +995,7 @@ export function BpForm({
                     disabled={pending}
                     className="cursor-pointer rounded-lg border border-accent/40 bg-surface px-2.5 py-1.5 text-xs font-medium text-accent-text transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Remove
+                    {t("remove")}
                   </button>
                 </div>
               </div>
@@ -977,8 +1004,8 @@ export function BpForm({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted">
                   <span>
                     {activePreviewUrl
-                      ? "The temporary link may have expired or this format isn\u2019t supported."
-                      : "Temporary image link is unavailable."}
+                      ? t("existingLinkExpired")
+                      : t("existingLinkUnavailable")}
                   </span>
                   <button
                     type="button"
@@ -986,7 +1013,9 @@ export function BpForm({
                     disabled={pending || compressing || isRefreshingImageLink}
                     className={`cursor-pointer whitespace-nowrap font-medium text-primary-text underline hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
                   >
-                    {isRefreshingImageLink ? "Refreshing..." : "Refresh link"}
+                    {isRefreshingImageLink
+                      ? t("refreshing")
+                      : t("refreshLink")}
                   </button>
                 </div>
               )}
@@ -995,7 +1024,7 @@ export function BpForm({
 
           {showPendingRemovalNotice && (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border bg-background px-3 py-2.5 text-xs text-muted">
-              <span>Image will be removed when saved</span>
+              <span>{t("pendingRemoval")}</span>
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
@@ -1003,7 +1032,7 @@ export function BpForm({
                   disabled={pending || compressing}
                   className={`cursor-pointer rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
                 >
-                  Upload new
+                  {t("uploadNew")}
                 </button>
                 <button
                   type="button"
@@ -1011,7 +1040,7 @@ export function BpForm({
                   disabled={pending}
                   className={`cursor-pointer text-xs font-medium text-primary-text underline hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
                 >
-                  Undo
+                  {t("undo")}
                 </button>
               </div>
             </div>
@@ -1028,7 +1057,7 @@ export function BpForm({
           )}
 
           {compressing && (selectedImage || hasExistingImage || showPendingRemovalNotice) && (
-            <p className="text-xs text-muted">Compressing image...</p>
+            <p className="text-xs text-muted">{t("compressing")}</p>
           )}
 
           {imageError && (
@@ -1039,20 +1068,20 @@ export function BpForm({
         </div>
       </div>
 
-      {!state?.error && saveNotice && (
+      {!state?.error && saveNoticeText && (
         <div
           role="status"
           aria-live="polite"
           className="flex items-center justify-between gap-3 rounded-lg border border-secondary/60 bg-secondary/20 px-3 py-2 text-sm text-secondary-text dark:border-secondary/45 dark:bg-secondary/15 dark:text-secondary"
         >
-          <span>{saveNotice.message}</span>
+          <span>{saveNoticeText}</span>
           <button
             type="button"
             onClick={() => setSaveNotice(null)}
-            aria-label="Dismiss confirmation"
+            aria-label={t("dismissAriaLabel")}
             className={`cursor-pointer shrink-0 rounded px-1.5 py-0.5 text-xs font-medium underline hover:opacity-80 ${FOCUS_RING_CLASS}`}
           >
-            Dismiss
+            {t("dismiss")}
           </button>
         </div>
       )}
@@ -1076,7 +1105,7 @@ export function BpForm({
               isEmbedded ? "bg-background" : "bg-surface"
             }`}
           >
-            Cancel
+            {tCommon("cancel")}
           </button>
         )}
         <button
@@ -1084,7 +1113,11 @@ export function BpForm({
           disabled={pending || compressing}
           className={`flex-1 cursor-pointer rounded-lg bg-primary px-4 py-3 text-base font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING_CLASS}`}
         >
-          {pending ? "Saving..." : isEditing ? "Save changes" : "Save"}
+          {pending
+            ? t("saving")
+            : isEditing
+              ? t("saveChanges")
+              : t("save")}
         </button>
       </div>
     </form>

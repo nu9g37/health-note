@@ -2,7 +2,11 @@
   "common": {
     "appName": "Health Note",
     "loading": "Loading...",
-    "all": "All"
+    "all": "All",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "delete": "Delete"
   },
   "nav": {
     "ariaLabel": "Primary",
@@ -37,6 +41,142 @@
       "error": "Unable to change language. Please try again."
     },
     "signOut": "Sign out"
+  },
+  "dashboard": {
+    "newRecord": "New record",
+    "recentHistory": "Last 5 History",
+    "viewAll": "View All"
+  },
+  "history": {
+    "title": "History",
+    "emptyFiltered": "No records match the current filters.",
+    "empty": "No records yet."
+  },
+  "historyControls": {
+    "title": "Filter & Sort",
+    "activeCount": "{count} active",
+    "updating": "Updating...",
+    "show": "Show",
+    "hide": "Hide",
+    "filterSection": "Filter",
+    "statusLegend": "Status",
+    "measuredAtLegend": "Measured At",
+    "from": "From",
+    "to": "To",
+    "fromAriaLabel": "Measured at from",
+    "toAriaLabel": "Measured at to",
+    "imageLegend": "Image",
+    "imageOptions": {
+      "all": "All",
+      "with": "With image",
+      "without": "Without image"
+    },
+    "clearFilters": "Clear filters",
+    "sortSection": "Sort",
+    "sortByLegend": "Sort by",
+    "sortOptions": {
+      "date": "Date",
+      "bp": "BP",
+      "pulse": "Pulse"
+    },
+    "orderLegend": "Order",
+    "dateOrder": {
+      "desc": "Newest",
+      "asc": "Oldest"
+    },
+    "order": {
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
+    "numericOrder": {
+      "desc": "High–Low",
+      "asc": "Low–High"
+    },
+    "sortSummary": "{field} ({direction})"
+  },
+  "bpForm": {
+    "readings": "Readings",
+    "systolic": "Systolic",
+    "diastolic": "Diastolic",
+    "pulse": "Pulse",
+    "optional": "Optional",
+    "crisisAlert": "Hypertensive crisis range (SYS ≥{crisisSys} or DIA ≥{crisisDia} mmHg). Re-check after resting 5 minutes, and seek urgent medical care if you have symptoms.",
+    "measuredAt": "Measured at",
+    "measuredAtHint": "Optional · defaults to now",
+    "image": "Image",
+    "imageHint": "Optional · max 5 MB",
+    "compressing": "Compressing image...",
+    "attachPhoto": "Attach monitor photo",
+    "allowedFormats": "JPEG, PNG, WebP, or HEIC",
+    "previewAlt": "Blood pressure monitor preview",
+    "noPreview": "No preview",
+    "attached": "Attached",
+    "compressedSuffix": " · compressed",
+    "existingImageAttached": "Existing image attached",
+    "previewUnavailable": "Preview unavailable",
+    "linkUnavailable": "Link unavailable",
+    "savedWithRecord": "Saved with this record",
+    "replace": "Replace",
+    "remove": "Remove",
+    "existingLinkExpired": "The temporary link may have expired or this format isn’t supported.",
+    "existingLinkUnavailable": "Temporary image link is unavailable.",
+    "refreshing": "Refreshing...",
+    "refreshLink": "Refresh link",
+    "pendingRemoval": "Image will be removed when saved",
+    "uploadNew": "Upload new",
+    "undo": "Undo",
+    "imageSource": {
+      "label": "Choose image source",
+      "takePhoto": "Take photo",
+      "chooseFile": "Choose file"
+    },
+    "saved": "Record saved.",
+    "savedWithReading": "Record saved ({systolic}/{diastolic} mmHg).",
+    "savedWithReadingAndPulse": "Record saved ({systolic}/{diastolic} mmHg · Pulse {pulse} bpm).",
+    "dismiss": "Dismiss",
+    "dismissAriaLabel": "Dismiss confirmation",
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "save": "Save"
+  },
+  "bpTable": {
+    "emptyDefault": "No records yet.",
+    "columns": {
+      "date": "Date",
+      "bp": "BP",
+      "pulse": "Pulse",
+      "status": "Status",
+      "image": "Image",
+      "actions": "Actions"
+    },
+    "pulseWithUnit": "Pulse {pulse} bpm",
+    "imageUnavailable": "Image unavailable",
+    "unavailable": "Unavailable",
+    "notRecorded": "Not recorded",
+    "noImage": "No image",
+    "viewImageAriaLabel": "View image for {systolic}/{diastolic} reading",
+    "imageAlt": "Blood pressure {systolic}/{diastolic}",
+    "editModalTitle": "Edit record",
+    "imageModalTitle": "Blood pressure image",
+    "previewFailed": "Unable to preview this image in the browser (the format may not be supported, or the temporary link may have expired).",
+    "openDownload": "Open / Download",
+    "refreshLink": "Refresh link"
+  },
+  "deleteDialog": {
+    "title": "Delete record",
+    "description": "Are you sure you want to delete this record? This action cannot be undone.",
+    "pulseInline": " · Pulse {pulse}",
+    "deleting": "Deleting..."
+  },
+  "pagination": {
+    "ariaLabel": "Pagination",
+    "showingSingle": "Showing {start} of {total}",
+    "showingRange": "Showing {start}–{end} of {total}",
+    "previous": "Previous",
+    "previousAriaLabel": "Previous page",
+    "next": "Next",
+    "nextAriaLabel": "Next page",
+    "pageAriaLabel": "Page {page}"
   },
   "auth": {
     "fields": {

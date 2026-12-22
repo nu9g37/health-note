@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useEffect,
   useId,
@@ -117,6 +118,7 @@ export function Modal({
   disableClose = false,
   initialFocusRef,
 }: ModalProps) {
+  const tCommon = useTranslations("common");
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -174,7 +176,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             disabled={disableClose}
-            aria-label="Close"
+            aria-label={tCommon("close")}
             className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CloseIcon />

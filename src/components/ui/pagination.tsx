@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export type PaginationItem = number | "ellipsis";
 
@@ -111,7 +112,7 @@ function StepButton({
 }
 
 /** Accessible pagination bar with range summary, Previous/Next controls, and page links. */
-export function Pagination({
+export async function Pagination({
   currentPage,
   totalPages,
   totalCount,
@@ -122,6 +123,7 @@ export function Pagination({
 }: PaginationProps) {
   if (totalPages <= 0 || totalCount <= 0) return null;
 
+  const t = await getTranslations("pagination");
   const safeCurrent = Math.min(Math.max(1, currentPage), totalPages);
   const startItem = (safeCurrent - 1) * pageSize + 1;
   const endItem = Math.min(safeCurrent * pageSize, totalCount);
@@ -129,19 +131,23 @@ export function Pagination({
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t("ariaLabel")}
       className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row"
     >
       <p className="text-xs text-muted">
         {startItem === endItem
-          ? `Showing ${startItem} of ${totalCount}`
-          : `Showing ${startItem}\u2013${endItem} of ${totalCount}`}
+          ? t("showingSingle", { start: startItem, total: totalCount })
+          : t("showingRange", {
+              start: startItem,
+              end: endItem,
+              total: totalCount,
+            })}
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-1">
         <StepButton
-          label="Previous"
-          ariaLabel="Previous page"
+          label={t("previous")}
+          ariaLabel={t("previousAriaLabel")}
           href={
             safeCurrent > 1
               ? buildPageHref(basePath, pageParam, safeCurrent - 1, queryParams)
@@ -170,7 +176,7 @@ export function Pagination({
             <Link
               key={item}
               href={buildPageHref(basePath, pageParam, item, queryParams)}
-              aria-label={`Page ${item}`}
+              aria-label={t("pageAriaLabel", { page: item })}
               className={`${CONTROL_INTERACTIVE_CLASS} min-w-8 px-2`}
             >
               {item}
@@ -179,8 +185,8 @@ export function Pagination({
         )}
 
         <StepButton
-          label="Next"
-          ariaLabel="Next page"
+          label={t("next")}
+          ariaLabel={t("nextAriaLabel")}
           href={
             safeCurrent < totalPages
               ? buildPageHref(basePath, pageParam, safeCurrent + 1, queryParams)

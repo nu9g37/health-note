@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { BpForm } from "@/components/bp/bp-form";
 import { BpImage } from "@/components/bp/bp-image";
@@ -65,18 +66,25 @@ function LogImageButton({
   log: BpLogWithImageUrl;
   onOpenImage: (logId: string) => void;
 }) {
+  const t = useTranslations("bpTable");
   if (!log.imageUrl) return null;
 
   return (
     <button
       type="button"
       onClick={() => onOpenImage(log.id)}
-      aria-label={`View image for ${log.systolic}/${log.diastolic} reading`}
+      aria-label={t("viewImageAriaLabel", {
+        systolic: log.systolic,
+        diastolic: log.diastolic,
+      })}
       className={`block shrink-0 cursor-pointer overflow-hidden rounded-lg border border-border bg-background transition-opacity hover:opacity-85 ${FOCUS_RING_CLASS}`}
     >
       <BpImage
         src={log.imageUrl}
-        alt={`Blood pressure ${log.systolic}/${log.diastolic}`}
+        alt={t("imageAlt", {
+          systolic: log.systolic,
+          diastolic: log.diastolic,
+        })}
         width={40}
         height={40}
         className="h-10 w-10 object-cover"
@@ -97,6 +105,8 @@ function LogRowActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const tCommon = useTranslations("common");
+
   return (
     <div className="inline-flex items-center justify-end gap-1.5">
       <button
@@ -104,14 +114,14 @@ function LogRowActions({
         onClick={onEdit}
         className={`cursor-pointer rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle ${FOCUS_RING_CLASS}`}
       >
-        Edit
+        {tCommon("edit")}
       </button>
       <button
         type="button"
         onClick={onDelete}
         className="cursor-pointer rounded-lg border border-accent/40 bg-background px-2.5 py-1.5 text-xs font-medium text-accent-text transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
       >
-        Delete
+        {tCommon("delete")}
       </button>
     </div>
   );
@@ -119,11 +129,13 @@ function LogRowActions({
 
 export function BpTable({
   logs,
-  emptyMessage = "No records yet.",
+  emptyMessage,
 }: {
   logs: BpLogWithImageUrl[];
   emptyMessage?: string;
 }) {
+  const t = useTranslations("bpTable");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [dialog, setDialog] = useState<ActiveDialog | null>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -149,7 +161,9 @@ export function BpTable({
         <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-background">
           <PulseIcon />
         </span>
-        <p className="text-sm text-muted">{emptyMessage}</p>
+        <p className="text-sm text-muted">
+          {emptyMessage ?? t("emptyDefault")}
+        </p>
       </div>
     );
   }
@@ -176,14 +190,14 @@ export function BpTable({
                       <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
                         {log.pulse !== null && (
                           <span className="tabular-nums">
-                            Pulse {log.pulse} bpm
+                            {t("pulseWithUnit", { pulse: log.pulse })}
                           </span>
                         )}
                         {log.pulse !== null && !log.imageUrl && log.image && (
                           <span aria-hidden="true">&middot;</span>
                         )}
                         {!log.imageUrl && log.image && (
-                          <span>Image unavailable</span>
+                          <span>{t("imageUnavailable")}</span>
                         )}
                       </p>
                     )}
@@ -218,22 +232,22 @@ export function BpTable({
             <thead>
               <tr className="border-b border-border bg-surface-subtle/50 text-xs font-semibold uppercase tracking-wide text-muted">
                 <th scope="col" className="py-2.5 pl-4 pr-2">
-                  Date
+                  {t("columns.date")}
                 </th>
                 <th scope="col" className="px-2 py-2.5">
-                  BP
+                  {t("columns.bp")}
                 </th>
                 <th scope="col" className="px-2 py-2.5">
-                  Pulse
+                  {t("columns.pulse")}
                 </th>
                 <th scope="col" className="px-2 py-2.5">
-                  Status
+                  {t("columns.status")}
                 </th>
                 <th scope="col" className="px-2 py-2.5">
-                  Image
+                  {t("columns.image")}
                 </th>
                 <th scope="col" className="py-2.5 pl-2 pr-4 text-right">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("columns.actions")}</span>
                 </th>
               </tr>
             </thead>
@@ -278,7 +292,7 @@ export function BpTable({
                     ) : (
                       <span
                         className="text-sm text-muted"
-                        aria-label="Not recorded"
+                        aria-label={t("notRecorded")}
                       >
                         &mdash;
                       </span>
@@ -294,11 +308,13 @@ export function BpTable({
                     {log.imageUrl ? (
                       <LogImageButton log={log} onOpenImage={openImage} />
                     ) : log.image ? (
-                      <span className="text-xs text-muted">Unavailable</span>
+                      <span className="text-xs text-muted">
+                        {t("unavailable")}
+                      </span>
                     ) : (
                       <span
                         className="text-sm text-muted"
-                        aria-label="No image"
+                        aria-label={t("noImage")}
                       >
                         &mdash;
                       </span>
@@ -318,7 +334,7 @@ export function BpTable({
       </div>
 
       {dialog?.type === "edit" && activeLog && (
-        <Modal title="Edit record" onClose={closeDialog}>
+        <Modal title={t("editModalTitle")} onClose={closeDialog}>
           <BpForm
             key={activeLog.id}
             initialLog={activeLog}
@@ -337,7 +353,7 @@ export function BpTable({
       )}
 
       {dialog?.type === "image" && activeLog?.imageUrl && (
-        <Modal title="Blood pressure image" onClose={closeDialog}>
+        <Modal title={t("imageModalTitle")} onClose={closeDialog}>
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3 text-sm">
               <div className="flex min-w-0 flex-col gap-0.5">
@@ -346,7 +362,7 @@ export function BpTable({
                   {activeLog.pulse !== null ? (
                     <span className="font-normal text-muted">
                       {" "}
-                      &middot; Pulse {activeLog.pulse} bpm
+                      &middot; {t("pulseWithUnit", { pulse: activeLog.pulse })}
                     </span>
                   ) : null}
                 </span>
@@ -364,16 +380,16 @@ export function BpTable({
 
             <BpImage
               src={activeLog.imageUrl}
-              alt={`Blood pressure ${activeLog.systolic}/${activeLog.diastolic}`}
+              alt={t("imageAlt", {
+                systolic: activeLog.systolic,
+                diastolic: activeLog.diastolic,
+              })}
               width={1280}
               height={1280}
               className="max-h-[65vh] w-full rounded-lg border border-border bg-background object-contain"
               fallback={
                 <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background p-6 text-center text-sm text-muted">
-                  <p>
-                    Unable to preview this image in the browser (the format may
-                    not be supported, or the temporary link may have expired).
-                  </p>
+                  <p>{t("previewFailed")}</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     <a
                       href={activeLog.imageUrl}
@@ -382,14 +398,14 @@ export function BpTable({
                       download
                       className={`rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle ${FOCUS_RING_CLASS}`}
                     >
-                      Open / Download
+                      {t("openDownload")}
                     </a>
                     <button
                       type="button"
                       onClick={() => router.refresh()}
                       className={`cursor-pointer rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle ${FOCUS_RING_CLASS}`}
                     >
-                      Refresh link
+                      {t("refreshLink")}
                     </button>
                   </div>
                 </div>
@@ -400,7 +416,7 @@ export function BpTable({
               onClick={closeDialog}
               className={`cursor-pointer rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle ${FOCUS_RING_CLASS}`}
             >
-              Close
+              {tCommon("close")}
             </button>
           </div>
         </Modal>

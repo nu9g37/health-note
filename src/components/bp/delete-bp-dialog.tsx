@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useId, useRef } from "react";
 import { deleteBpLog } from "@/actions/bp-logs";
 import { BpImage } from "@/components/bp/bp-image";
@@ -15,6 +16,9 @@ interface DeleteBpDialogProps {
 
 /** Confirmation dialog for deleting a single blood pressure log entry. */
 export function DeleteBpDialog({ log, onClose }: DeleteBpDialogProps) {
+  const t = useTranslations("deleteDialog");
+  const tCommon = useTranslations("common");
+  const tTable = useTranslations("bpTable");
   const [state, action, pending] = useActionState(deleteBpLog, undefined);
   const descriptionId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -26,7 +30,7 @@ export function DeleteBpDialog({ log, onClose }: DeleteBpDialogProps) {
 
   return (
     <Modal
-      title="Delete record"
+      title={t("title")}
       onClose={onClose}
       role="alertdialog"
       describedBy={descriptionId}
@@ -35,8 +39,7 @@ export function DeleteBpDialog({ log, onClose }: DeleteBpDialogProps) {
     >
       <div className="flex flex-col gap-4">
         <p id={descriptionId} className="text-sm text-muted">
-          Are you sure you want to delete this record? This action cannot be
-          undone.
+          {t("description")}
         </p>
 
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3 text-sm">
@@ -44,7 +47,10 @@ export function DeleteBpDialog({ log, onClose }: DeleteBpDialogProps) {
             {log.imageUrl && (
               <BpImage
                 src={log.imageUrl}
-                alt={`Blood pressure ${log.systolic}/${log.diastolic}`}
+                alt={tTable("imageAlt", {
+                  systolic: log.systolic,
+                  diastolic: log.diastolic,
+                })}
                 width={48}
                 height={48}
                 className="h-12 w-12 shrink-0 rounded border border-border object-cover"
@@ -53,7 +59,7 @@ export function DeleteBpDialog({ log, onClose }: DeleteBpDialogProps) {
             <div className="flex flex-col gap-1">
               <span className="font-medium">
                 {log.systolic}/{log.diastolic} mmHg
-                {log.pulse !== null ? ` · Pulse ${log.pulse}` : ""}
+                {log.pulse !== null ? t("pulseInline", { pulse: log.pulse }) : ""}
               </span>
               <MeasuredTime
                 value={log.measured_at}
@@ -80,14 +86,14 @@ export function DeleteBpDialog({ log, onClose }: DeleteBpDialogProps) {
             disabled={pending}
             className="flex-1 cursor-pointer rounded-lg border border-border bg-surface px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:opacity-50"
           >
-            Cancel
+            {tCommon("cancel")}
           </button>
           <button
             type="submit"
             disabled={pending}
             className="flex-1 cursor-pointer rounded-lg bg-accent px-4 py-3 text-base font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-50"
           >
-            {pending ? "Deleting..." : "Delete"}
+            {pending ? t("deleting") : tCommon("delete")}
           </button>
         </form>
       </div>

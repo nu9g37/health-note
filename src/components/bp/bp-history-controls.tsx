@@ -106,18 +106,9 @@ function ChevronIcon({ isOpen }: { isOpen: boolean }) {
   );
 }
 
-function formatSortSummary(sort: HistorySort): string {
-  const fieldLabel =
-    HISTORY_SORT_OPTIONS.find((item) => item.value === sort.sort)?.label ??
-    "Date";
-  if (sort.sort === "date") {
-    return `${fieldLabel} (${sort.dir === "desc" ? "Newest" : "Oldest"})`;
-  }
-  return `${fieldLabel} (${sort.dir === "desc" ? "High–Low" : "Low–High"})`;
-}
-
 /** Collapsible inline filter and sort controls synchronized with `/history` URL query params. */
 export function BpHistoryControls() {
+  const t = useTranslations("historyControls");
   const tCommon = useTranslations("common");
   const tBpStatus = useTranslations("bpStatus.labels");
   const router = useRouter();
@@ -214,11 +205,30 @@ export function BpHistoryControls() {
           : tBpStatus(option.value),
     }));
 
-  const directionOptions: readonly OptionItem<HistorySortDir>[] =
-    [
-      { value: "asc", label: "Ascending" },
-      { value: "desc", label: "Descending" },
-    ];
+  const imageOptions: readonly OptionItem<HistoryImageFilter>[] =
+    HISTORY_IMAGE_OPTIONS.map((option) => ({
+      value: option.value,
+      label: t(`imageOptions.${option.value}`),
+    }));
+
+  const sortOptions: readonly OptionItem<HistorySortBy>[] =
+    HISTORY_SORT_OPTIONS.map((option) => ({
+      value: option.value,
+      label: t(`sortOptions.${option.value}`),
+    }));
+
+  const directionOptions: readonly OptionItem<HistorySortDir>[] = [
+    { value: "asc", label: t("order.asc") },
+    { value: "desc", label: t("order.desc") },
+  ];
+
+  const sortSummary = t("sortSummary", {
+    field: t(`sortOptions.${sort.sort}`),
+    direction:
+      sort.sort === "date"
+        ? t(`dateOrder.${sort.dir}`)
+        : t(`numericOrder.${sort.dir}`),
+  });
 
   return (
     <div
@@ -236,22 +246,22 @@ export function BpHistoryControls() {
           <span className="flex min-w-0 flex-wrap items-center gap-2">
             <FilterIcon />
             <span className="text-sm font-semibold text-foreground">
-              Filter &amp; Sort
+              {t("title")}
             </span>
             {activeFilterCount > 0 && (
               <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary-text">
-                {activeFilterCount} active
+                {t("activeCount", { count: activeFilterCount })}
               </span>
             )}
             {hasCustomSort && (
               <span className="truncate text-xs text-muted">
-                · {formatSortSummary(sort)}
+                · {sortSummary}
               </span>
             )}
           </span>
 
           <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted">
-            {isPending ? "Updating..." : isOpen ? "Hide" : "Show"}
+            {isPending ? t("updating") : isOpen ? t("hide") : t("show")}
             <ChevronIcon isOpen={isOpen} />
           </span>
         </button>
@@ -264,11 +274,11 @@ export function BpHistoryControls() {
         >
           <div className="flex flex-col gap-3">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Filter
+              {t("filterSection")}
             </h4>
 
             <SegmentedOptionGroup
-              legend="Status"
+              legend={t("statusLegend")}
               options={statusOptions}
               value={filters.status}
               onChange={handleStatusChange}
@@ -277,16 +287,16 @@ export function BpHistoryControls() {
 
             <fieldset className="flex flex-col gap-1.5">
               <legend className="text-xs font-medium text-muted">
-                Measured At
+                {t("measuredAtLegend")}
               </legend>
               <div className="grid grid-cols-1 gap-2 min-[460px]:grid-cols-2 min-[460px]:gap-3">
                 <label className="flex min-w-0 flex-col gap-1">
                   <span className="text-[11px] font-medium text-muted">
-                    From
+                    {t("from")}
                   </span>
                   <input
                     type="date"
-                    aria-label="Measured at from"
+                    aria-label={t("fromAriaLabel")}
                     value={filters.from}
                     onChange={(event) =>
                       handleDateChange("from", event.target.value)
@@ -295,10 +305,12 @@ export function BpHistoryControls() {
                   />
                 </label>
                 <label className="flex min-w-0 flex-col gap-1">
-                  <span className="text-[11px] font-medium text-muted">To</span>
+                  <span className="text-[11px] font-medium text-muted">
+                    {t("to")}
+                  </span>
                   <input
                     type="date"
-                    aria-label="Measured at to"
+                    aria-label={t("toAriaLabel")}
                     value={filters.to}
                     onChange={(event) =>
                       handleDateChange("to", event.target.value)
@@ -310,8 +322,8 @@ export function BpHistoryControls() {
             </fieldset>
 
             <SegmentedOptionGroup
-              legend="Image"
-              options={HISTORY_IMAGE_OPTIONS}
+              legend={t("imageLegend")}
+              options={imageOptions}
               value={filters.image}
               onChange={handleImageChange}
               columnsClass="grid-cols-3"
@@ -324,27 +336,27 @@ export function BpHistoryControls() {
                 disabled={!hasFilters}
                 className="cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Clear filters
+                {t("clearFilters")}
               </button>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 border-t border-border pt-4">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Sort
+              {t("sortSection")}
             </h4>
 
             <div className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-2">
               <SegmentedOptionGroup
-                legend="Sort by"
-                options={HISTORY_SORT_OPTIONS}
+                legend={t("sortByLegend")}
+                options={sortOptions}
                 value={sort.sort}
                 onChange={handleSortFieldChange}
                 columnsClass="grid-cols-3"
               />
 
               <SegmentedOptionGroup
-                legend="Order"
+                legend={t("orderLegend")}
                 options={directionOptions}
                 value={sort.dir}
                 onChange={handleSortDirChange}
@@ -360,6 +372,8 @@ export function BpHistoryControls() {
 
 /** Static fallback bar matching the collapsed dimensions of `BpHistoryControls`. */
 export function BpHistoryControlsFallback() {
+  const t = useTranslations("historyControls");
+
   return (
     <div
       aria-hidden="true"
@@ -368,11 +382,11 @@ export function BpHistoryControlsFallback() {
       <span className="flex items-center gap-2">
         <FilterIcon />
         <span className="text-sm font-semibold text-foreground">
-          Filter &amp; Sort
+          {t("title")}
         </span>
       </span>
       <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
-        Show
+        {t("show")}
         <ChevronIcon isOpen={false} />
       </span>
     </div>
