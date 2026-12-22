@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { requestPasswordReset } from "@/actions/auth";
 
 export function ForgotPasswordForm() {
+  const t = useTranslations("auth.forgotPassword");
+  const tFields = useTranslations("auth.fields");
   const [state, action, pending] = useActionState(
     requestPasswordReset,
     undefined,
@@ -13,7 +16,7 @@ export function ForgotPasswordForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm">
-        Email
+        {tFields("email")}
         <input
           name="email"
           type="email"
@@ -39,16 +42,16 @@ export function ForgotPasswordForm() {
         disabled={pending}
         className="cursor-pointer rounded-lg bg-primary px-4 py-3 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
       >
-        {pending ? "Sending..." : "Send reset link"}
+        {pending ? t("submitting") : t("submit")}
       </button>
 
       <p className="text-center text-sm text-muted">
-        Remember your password?{" "}
+        {t("rememberPassword")}{" "}
         <Link
           href="/sign-in"
           className="text-primary-text underline hover:opacity-80"
         >
-          Sign in
+          {t("signInLink")}
         </Link>
       </p>
     </form>

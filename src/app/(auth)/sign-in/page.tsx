@@ -1,22 +1,24 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SignInForm } from "@/components/auth/sign-in-form";
 
-const STATUS_MESSAGES: Record<string, string> = {
-  "password-updated":
-    "Your password has been updated. Please sign in with your new password.",
-  "email-confirmed":
-    "Your email has been confirmed. Please sign in to continue.",
-};
+const STATUS_NOTICE_KEYS = {
+  "password-updated": "passwordUpdated",
+  "email-confirmed": "emailConfirmed",
+} as const;
 
-const ERROR_MESSAGES: Record<string, string> = {
-  "invalid-link":
-    "That link is invalid or has expired. Please request a new one.",
-};
+const ERROR_NOTICE_KEYS = {
+  "invalid-link": "invalidLink",
+} as const;
 
-export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
+export default async function SignInPage({
+  searchParams,
+}: PageProps<"/sign-in">) {
+  const t = await getTranslations("auth.signIn");
+
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Sign in</h1>
+      <h1 className="mb-6 text-2xl font-bold">{t("title")}</h1>
       <SignInForm
         initialNotice={
           <Suspense fallback={null}>
@@ -31,24 +33,27 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
 async function SignInNotice({
   searchParams,
 }: Pick<PageProps<"/sign-in">, "searchParams">) {
-  const params = await searchParams;
+  const [params, t] = await Promise.all([
+    searchParams,
+    getTranslations("auth.signIn.notices"),
+  ]);
   const status = typeof params.status === "string" ? params.status : "";
   const error = typeof params.error === "string" ? params.error : "";
 
-  const statusMessage = STATUS_MESSAGES[status];
-  if (statusMessage) {
+  if (Object.hasOwn(STATUS_NOTICE_KEYS, status)) {
+    const key = STATUS_NOTICE_KEYS[status as keyof typeof STATUS_NOTICE_KEYS];
     return (
       <p role="status" className="text-sm text-secondary-text">
-        {statusMessage}
+        {t(key)}
       </p>
     );
   }
 
-  const errorMessage = ERROR_MESSAGES[error];
-  if (errorMessage) {
+  if (Object.hasOwn(ERROR_NOTICE_KEYS, error)) {
+    const key = ERROR_NOTICE_KEYS[error as keyof typeof ERROR_NOTICE_KEYS];
     return (
       <p role="alert" className="text-sm text-accent-text">
-        {errorMessage}
+        {t(key)}
       </p>
     );
   }

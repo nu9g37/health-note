@@ -1,17 +1,23 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { getAuthSession } from "@/lib/auth/server";
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  const [t, tCommon] = await Promise.all([
+    getTranslations("auth.resetPassword"),
+    getTranslations("common"),
+  ]);
+
   return (
     <>
-      <h1 className="mb-2 text-2xl font-bold">Reset password</h1>
-      <p className="mb-6 text-sm text-muted">
-        Enter a new password for your account.
-      </p>
-      <Suspense fallback={<p className="text-sm text-muted">Loading...</p>}>
+      <h1 className="mb-2 text-2xl font-bold">{t("title")}</h1>
+      <p className="mb-6 text-sm text-muted">{t("description")}</p>
+      <Suspense
+        fallback={<p className="text-sm text-muted">{tCommon("loading")}</p>}
+      >
         <ResetPasswordGuard />
       </Suspense>
     </>

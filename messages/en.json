@@ -38,6 +38,51 @@
     },
     "signOut": "Sign out"
   },
+  "auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "passwordMinLength": "Password (at least 8 characters)",
+      "confirmPassword": "Confirm password",
+      "newPasswordMinLength": "New password (at least 8 characters)",
+      "confirmNewPassword": "Confirm new password"
+    },
+    "signIn": {
+      "title": "Sign in",
+      "forgotPasswordLink": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "noAccount": "Don't have an account?",
+      "signUpLink": "Sign up",
+      "notices": {
+        "passwordUpdated": "Your password has been updated. Please sign in with your new password.",
+        "emailConfirmed": "Your email has been confirmed. Please sign in to continue.",
+        "invalidLink": "That link is invalid or has expired. Please request a new one."
+      }
+    },
+    "signUp": {
+      "title": "Sign up",
+      "submit": "Sign up",
+      "submitting": "Creating account...",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in"
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "description": "Enter your email and we'll send you a link to reset your password.",
+      "submit": "Send reset link",
+      "submitting": "Sending...",
+      "rememberPassword": "Remember your password?",
+      "signInLink": "Sign in"
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "description": "Enter a new password for your account.",
+      "submit": "Update password",
+      "submitting": "Updating password...",
+      "backToSignIn": "Back to sign in"
+    }
+  },
   "bpStatus": {
     "labels": {
       "low": "Low",
