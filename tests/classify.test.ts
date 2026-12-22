@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   BP_STATUS_CLASS,
-  BP_STATUS_LABEL,
   BP_STATUS_ORDER,
-  BP_STATUS_RANGE,
+  BP_STATUS_RANGE_VALUES,
   BP_THRESHOLDS,
   classifyBp,
 } from "@/lib/bp/classify";
@@ -43,7 +42,7 @@ describe("classifyBp", () => {
     assert.equal(classifyBp(210, 130), "crisis");
   });
 
-  it("defines labels, ranges, and classes for every ordered status", () => {
+  it("defines classes and range values for every ordered status", () => {
     assert.deepEqual(BP_STATUS_ORDER, [
       "low",
       "normal",
@@ -52,11 +51,11 @@ describe("classifyBp", () => {
       "crisis",
     ]);
     for (const status of BP_STATUS_ORDER) {
-      assert.ok(BP_STATUS_LABEL[status].length > 0);
-      assert.ok(BP_STATUS_RANGE[status].length > 0);
       assert.ok(BP_STATUS_CLASS[status].length > 0);
     }
     assert.equal(BP_THRESHOLDS.high.systolic, 140);
     assert.equal(BP_THRESHOLDS.crisis.diastolic, 120);
+    assert.equal(BP_STATUS_RANGE_VALUES.normalMaxSys, 119);
+    assert.equal(BP_STATUS_RANGE_VALUES.highMaxDia, 119);
   });
 });

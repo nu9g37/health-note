@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useId, useOptimistic, useState, useTransition } from "react";
 import {
   buildHistoryHref,
@@ -117,6 +118,8 @@ function formatSortSummary(sort: HistorySort): string {
 
 /** Collapsible inline filter and sort controls synchronized with `/history` URL query params. */
 export function BpHistoryControls() {
+  const tCommon = useTranslations("common");
+  const tBpStatus = useTranslations("bpStatus.labels");
   const router = useRouter();
   const searchParams = useSearchParams();
   const panelId = useId();
@@ -202,6 +205,15 @@ export function BpHistoryControls() {
     navigateWithQuery(filters, { ...sort, dir: nextDir });
   }
 
+  const statusOptions: readonly OptionItem<HistoryStatusFilter>[] =
+    HISTORY_STATUS_OPTIONS.map((option) => ({
+      value: option.value,
+      label:
+        option.value === "all"
+          ? tCommon("all")
+          : tBpStatus(option.value),
+    }));
+
   const directionOptions: readonly OptionItem<HistorySortDir>[] =
     [
       { value: "asc", label: "Ascending" },
@@ -257,7 +269,7 @@ export function BpHistoryControls() {
 
             <SegmentedOptionGroup
               legend="Status"
-              options={HISTORY_STATUS_OPTIONS}
+              options={statusOptions}
               value={filters.status}
               onChange={handleStatusChange}
               columnsClass="grid-cols-2 min-[460px]:grid-cols-3"

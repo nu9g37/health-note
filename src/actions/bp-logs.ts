@@ -1,14 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { verifyActionSession } from "@/lib/auth/server";
 import { removeBpImageSafely, uploadBpImage } from "@/lib/bp/storage";
-import { bpFormSchema } from "@/lib/validations/bp";
+import { bpFormSchema, isBpValidationErrorKey } from "@/lib/validations/bp";
 
 export type BpFormState =
   | { error?: string; success?: boolean }
   | undefined;
+
+type ErrorsTranslator = Awaited<ReturnType<typeof getTranslations<"errors">>>;
 
 type ParsedBpPayload =
   | {
@@ -35,20 +38,24 @@ function logBpDbError(action: string, error: DbErrorLike): void {
   });
 }
 
-async function getAuthContext() {
+async function getAuthContext(t: ErrorsTranslator) {
   const session = await verifyActionSession("authenticated");
   if (!session.ok) {
     return {
       error:
         session.reason === "unavailable"
-          ? "Unable to verify your session. Please try again."
-          : "You must be signed in",
+          ? t("bp.sessionUnavailable")
+          : t("bp.mustBeSignedIn"),
     } as const;
   }
   return { supabase: session.supabase, userId: session.userId } as const;
 }
 
-function parseBpFormData(formData: FormData): ParsedBpPayload {
+function parseBpFormData(
+  t: ErrorsTranslator,
+  formData: FormData,
+  fallback: "unableToCreate" | "unableToUpdate",
+): ParsedBpPayload {
   const parsed = bpFormSchema.safeParse({
     systolic: formData.get("systolic"),
     diastolic: formData.get("diastolic"),
@@ -57,7 +64,14 @@ function parseBpFormData(formData: FormData): ParsedBpPayload {
     image: formData.get("image"),
     removeImage: formData.get("removeImage"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) {
+    const issueMessage = parsed.error.issues[0].message;
+    return {
+      error: isBpValidationErrorKey(issueMessage)
+        ? t(`validation.bp.${issueMessage}`)
+        : t(`bp.${fallback}`),
+    };
+  }
 
   const { systolic, diastolic, pulse, measuredAt, image, removeImage } =
     parsed.data;
@@ -78,10 +92,11 @@ export async function createBpLog(
   _prev: BpFormState,
   formData: FormData,
 ): Promise<BpFormState> {
-  const auth = await getAuthContext();
+  const t = await getTranslations("errors");
+  const auth = await getAuthContext(t);
   if ("error" in auth) return { error: auth.error };
 
-  const parsed = parseBpFormData(formData);
+  const parsed = parseBpFormData(t, formData, "unableToCreate");
   if ("error" in parsed) return { error: parsed.error };
 
   const { imageFile, removeImage: _removeImage, ...dbFields } = parsed.data;
@@ -94,7 +109,9 @@ export async function createBpLog(
       auth.userId,
       imageFile,
     );
-    if ("error" in uploadResult) return { error: uploadResult.error };
+    if ("error" in uploadResult) {
+      return { error: t(`image.${uploadResult.error}`) };
+    }
     uploadedPath = uploadResult.path;
   }
 
@@ -109,7 +126,7 @@ export async function createBpLog(
       await removeBpImageSafely(auth.supabase, uploadedPath);
     }
     logBpDbError("createBpLog", error);
-    return { error: "Unable to save record right now. Please try again." };
+    return { error: t("bp.unableToCreate") };
   }
 
   revalidatePath("/dashboard");
@@ -122,13 +139,14 @@ export async function updateBpLog(
   _prev: BpFormState,
   formData: FormData,
 ): Promise<BpFormState> {
-  const auth = await getAuthContext();
+  const t = await getTranslations("errors");
+  const auth = await getAuthContext(t);
   if ("error" in auth) return { error: auth.error };
 
   const idResult = z.uuid().safeParse(formData.get("id"));
-  if (!idResult.success) return { error: "Invalid record ID" };
+  if (!idResult.success) return { error: t("bp.invalidRecordId") };
 
-  const parsed = parseBpFormData(formData);
+  const parsed = parseBpFormData(t, formData, "unableToUpdate");
   if ("error" in parsed) return { error: parsed.error };
 
   const { data: existing, error: fetchError } = await auth.supabase
@@ -140,9 +158,9 @@ export async function updateBpLog(
 
   if (fetchError) {
     logBpDbError("updateBpLog fetch", fetchError);
-    return { error: "Unable to update record right now. Please try again." };
+    return { error: t("bp.unableToUpdate") };
   }
-  if (!existing) return { error: "Record not found" };
+  if (!existing) return { error: t("bp.recordNotFound") };
 
   const existingImage = (existing as { id: string; image: string | null }).image;
   const { imageFile, removeImage, ...dbFields } = parsed.data;
@@ -156,7 +174,9 @@ export async function updateBpLog(
       auth.userId,
       imageFile,
     );
-    if ("error" in uploadResult) return { error: uploadResult.error };
+    if ("error" in uploadResult) {
+      return { error: t(`image.${uploadResult.error}`) };
+    }
     uploadedPath = uploadResult.path;
     nextImage = uploadResult.path;
   } else if (removeImage) {
@@ -180,9 +200,9 @@ export async function updateBpLog(
     }
     if (error) {
       logBpDbError("updateBpLog", error);
-      return { error: "Unable to update record right now. Please try again." };
+      return { error: t("bp.unableToUpdate") };
     }
-    return { error: "Record not found" };
+    return { error: t("bp.recordNotFound") };
   }
 
   if (existingImage && existingImage !== nextImage) {
@@ -199,11 +219,12 @@ export async function deleteBpLog(
   _prev: BpFormState,
   formData: FormData,
 ): Promise<BpFormState> {
-  const auth = await getAuthContext();
+  const t = await getTranslations("errors");
+  const auth = await getAuthContext(t);
   if ("error" in auth) return { error: auth.error };
 
   const idResult = z.uuid().safeParse(formData.get("id"));
-  if (!idResult.success) return { error: "Invalid record ID" };
+  if (!idResult.success) return { error: t("bp.invalidRecordId") };
 
   const { data, error } = await auth.supabase
     .from("blood_pressure_logs")
@@ -215,9 +236,9 @@ export async function deleteBpLog(
 
   if (error) {
     logBpDbError("deleteBpLog", error);
-    return { error: "Unable to delete record right now. Please try again." };
+    return { error: t("bp.unableToDelete") };
   }
-  if (!data) return { error: "Record not found" };
+  if (!data) return { error: t("bp.recordNotFound") };
 
   const deletedImage = (data as { id: string; image: string | null }).image;
   if (deletedImage) {

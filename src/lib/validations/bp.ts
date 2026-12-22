@@ -5,29 +5,58 @@ import {
   isUploadedFile,
 } from "@/lib/bp/image";
 import {
-  BP_MEASURED_AT_ERRORS,
+  BP_MEASURED_AT_ERROR_KEYS,
   getMeasuredAtRangeError,
 } from "@/lib/bp/measured-at";
+
+export const BP_VALIDATION_ERROR_KEYS = {
+  invalidNumber: "invalidNumber",
+  mustBeInteger: "mustBeInteger",
+  systolicMin: "systolicMin",
+  systolicMax: "systolicMax",
+  diastolicMin: "diastolicMin",
+  diastolicMax: "diastolicMax",
+  pulseMin: "pulseMin",
+  pulseMax: "pulseMax",
+  systolicGreaterThanDiastolic: "systolicGreaterThanDiastolic",
+  ...BP_MEASURED_AT_ERROR_KEYS,
+  imageInvalid: "imageInvalid",
+  imageTooLarge: "imageTooLarge",
+  imageInvalidType: "imageInvalidType",
+} as const;
+
+export type BpValidationErrorKey =
+  (typeof BP_VALIDATION_ERROR_KEYS)[keyof typeof BP_VALIDATION_ERROR_KEYS];
+
+const BP_VALIDATION_ERROR_KEY_SET = new Set<string>(
+  Object.values(BP_VALIDATION_ERROR_KEYS),
+);
+
+export function isBpValidationErrorKey(
+  value: string,
+): value is BpValidationErrorKey {
+  return BP_VALIDATION_ERROR_KEY_SET.has(value);
+}
 
 export const bpFormSchema = z
   .object({
     systolic: z.coerce
-      .number("Please enter a number")
-      .int("Must be a whole number")
-      .min(50, "Systolic is too low (minimum 50)")
-      .max(300, "Systolic is too high (maximum 300)"),
+      .number(BP_VALIDATION_ERROR_KEYS.invalidNumber)
+      .int(BP_VALIDATION_ERROR_KEYS.mustBeInteger)
+      .min(50, BP_VALIDATION_ERROR_KEYS.systolicMin)
+      .max(300, BP_VALIDATION_ERROR_KEYS.systolicMax),
     diastolic: z.coerce
-      .number("Please enter a number")
-      .int("Must be a whole number")
-      .min(30, "Diastolic is too low (minimum 30)")
-      .max(200, "Diastolic is too high (maximum 200)"),
+      .number(BP_VALIDATION_ERROR_KEYS.invalidNumber)
+      .int(BP_VALIDATION_ERROR_KEYS.mustBeInteger)
+      .min(30, BP_VALIDATION_ERROR_KEYS.diastolicMin)
+      .max(200, BP_VALIDATION_ERROR_KEYS.diastolicMax),
     pulse: z.preprocess(
       (v) => (v === "" || v === null ? undefined : v),
       z.coerce
-        .number("Please enter a number")
-        .int("Must be a whole number")
-        .min(30, "Pulse is too low (minimum 30)")
-        .max(250, "Pulse is too high (maximum 250)")
+        .number(BP_VALIDATION_ERROR_KEYS.invalidNumber)
+        .int(BP_VALIDATION_ERROR_KEYS.mustBeInteger)
+        .min(30, BP_VALIDATION_ERROR_KEYS.pulseMin)
+        .max(250, BP_VALIDATION_ERROR_KEYS.pulseMax)
         .optional(),
     ),
     measuredAt: z.preprocess(
@@ -37,7 +66,7 @@ export const bpFormSchema = z
         return typeof v === "string" ? v.trim() : v;
       },
       z.iso
-        .datetime({ offset: true, error: BP_MEASURED_AT_ERRORS.invalid })
+        .datetime({ offset: true, error: BP_MEASURED_AT_ERROR_KEYS.invalid })
         .superRefine((value, ctx) => {
           const error = getMeasuredAtRangeError(Date.parse(value));
           if (error) {
@@ -53,12 +82,12 @@ export const bpFormSchema = z
         return v;
       },
       z
-        .custom<File>(isUploadedFile, "Invalid image file")
+        .custom<File>(isUploadedFile, BP_VALIDATION_ERROR_KEYS.imageInvalid)
         .refine((file) => file.size <= BP_IMAGE_MAX_BYTES, {
-          message: "Image must be 5 MB or smaller",
+          message: BP_VALIDATION_ERROR_KEYS.imageTooLarge,
         })
         .refine((file) => isAllowedBpImageFile(file), {
-          message: "Image must be a JPEG, PNG, WebP, or HEIC file",
+          message: BP_VALIDATION_ERROR_KEYS.imageInvalidType,
         })
         .optional(),
     ),
@@ -67,7 +96,7 @@ export const bpFormSchema = z
       .optional(),
   })
   .refine((data) => data.systolic > data.diastolic, {
-    message: "Systolic must be greater than diastolic",
+    message: BP_VALIDATION_ERROR_KEYS.systolicGreaterThanDiastolic,
     path: ["systolic"],
   });
 

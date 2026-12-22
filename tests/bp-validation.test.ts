@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { BP_IMAGE_MAX_BYTES } from "@/lib/bp/image";
 import {
-  BP_MEASURED_AT_ERRORS,
+  BP_MEASURED_AT_ERROR_KEYS,
   BP_MEASURED_AT_MIN_MS,
   getMeasuredAtRangeError,
 } from "@/lib/bp/measured-at";
-import { bpFormSchema } from "@/lib/validations/bp";
+import { BP_VALIDATION_ERROR_KEYS, bpFormSchema } from "@/lib/validations/bp";
 
 describe("getMeasuredAtRangeError", () => {
   const fixedNow = Date.UTC(2026, 11, 19, 12, 0, 0);
@@ -19,15 +19,15 @@ describe("getMeasuredAtRangeError", () => {
   it("rejects non-finite, too-old, and future timestamps", () => {
     assert.equal(
       getMeasuredAtRangeError(Number.NaN, fixedNow),
-      BP_MEASURED_AT_ERRORS.invalid,
+      BP_MEASURED_AT_ERROR_KEYS.invalid,
     );
     assert.equal(
       getMeasuredAtRangeError(BP_MEASURED_AT_MIN_MS - 1, fixedNow),
-      BP_MEASURED_AT_ERRORS.tooOld,
+      BP_MEASURED_AT_ERROR_KEYS.tooOld,
     );
     assert.equal(
       getMeasuredAtRangeError(fixedNow + 1, fixedNow),
-      BP_MEASURED_AT_ERRORS.future,
+      BP_MEASURED_AT_ERROR_KEYS.future,
     );
   });
 });
@@ -73,7 +73,7 @@ describe("bpFormSchema", () => {
     if (!equal.success) {
       assert.equal(
         equal.error.issues[0].message,
-        "Systolic must be greater than diastolic",
+        BP_VALIDATION_ERROR_KEYS.systolicGreaterThanDiastolic,
       );
     }
 

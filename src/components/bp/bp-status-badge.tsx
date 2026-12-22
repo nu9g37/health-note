@@ -1,7 +1,9 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import {
   BP_STATUS_CLASS,
-  BP_STATUS_LABEL,
-  BP_STATUS_RANGE,
+  BP_STATUS_RANGE_VALUES,
   classifyBp,
 } from "@/lib/bp/classify";
 
@@ -12,15 +14,17 @@ export function BpStatusBadge({
   systolic: number;
   diastolic: number;
 }) {
+  const t = useTranslations("bpStatus");
   const status = classifyBp(systolic, diastolic);
+
   return (
     <span
-      title={BP_STATUS_RANGE[status]}
+      title={t(`ranges.${status}`, BP_STATUS_RANGE_VALUES)}
       className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs ${
         status === "crisis" ? "font-semibold" : "font-medium"
       } ${BP_STATUS_CLASS[status]}`}
     >
-      {BP_STATUS_LABEL[status]}
+      {t(`labels.${status}`)}
     </span>
   );
 }

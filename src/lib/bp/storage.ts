@@ -60,24 +60,27 @@ function detectImageFormat(bytes: Uint8Array): DetectedImageFormat | null {
   return null;
 }
 
+export type BpImageStorageErrorKey =
+  | "empty"
+  | "tooLarge"
+  | "unsupported"
+  | "uploadFailed";
+
 /** Validates and uploads a BP image to the private per-user Storage folder. */
 export async function uploadBpImage(
   supabase: ServerSupabaseClient,
   userId: string,
   file: File,
-): Promise<{ path: string } | { error: string }> {
-  if (file.size === 0) return { error: "Image file is empty" };
+): Promise<{ path: string } | { error: BpImageStorageErrorKey }> {
+  if (file.size === 0) return { error: "empty" };
   if (file.size > BP_IMAGE_MAX_BYTES) {
-    return { error: "Image must be 5 MB or smaller" };
+    return { error: "tooLarge" };
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const detected = detectImageFormat(bytes);
   if (!detected) {
-    return {
-      error:
-        "Unsupported or invalid image file. Allowed formats: JPEG, PNG, WebP, HEIC.",
-    };
+    return { error: "unsupported" };
   }
 
   const path = `${userId}/${crypto.randomUUID()}.${detected.extension}`;
@@ -91,7 +94,7 @@ export async function uploadBpImage(
 
   if (error) {
     console.error("[bp] Failed to upload storage image:", error.message);
-    return { error: "Unable to upload image right now. Please try again." };
+    return { error: "uploadFailed" };
   }
   return { path };
 }

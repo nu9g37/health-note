@@ -1,7 +1,8 @@
 {
   "common": {
     "appName": "Health Note",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "all": "All"
   },
   "nav": {
     "ariaLabel": "Primary",
@@ -36,5 +37,87 @@
       "error": "Unable to change language. Please try again."
     },
     "signOut": "Sign out"
+  },
+  "bpStatus": {
+    "labels": {
+      "low": "Low",
+      "normal": "Normal",
+      "elevated": "Elevated",
+      "high": "High",
+      "crisis": "Crisis"
+    },
+    "ranges": {
+      "low": "Low (SYS <{lowSys} or DIA <{lowDia} mmHg)",
+      "normal": "Normal ({lowSys}–{normalMaxSys}/{lowDia}–{normalMaxDia} mmHg)",
+      "elevated": "Elevated ({elevatedSys}–{elevatedMaxSys}/{elevatedDia}–{elevatedMaxDia} mmHg)",
+      "high": "High ({highSys}–{highMaxSys}/{highDia}–{highMaxDia} mmHg)",
+      "crisis": "Hypertensive crisis (SYS ≥{crisisSys} or DIA ≥{crisisDia} mmHg)"
+    }
+  },
+  "errors": {
+    "validation": {
+      "auth": {
+        "invalidEmail": "Invalid email address",
+        "passwordRequired": "Please enter your password",
+        "passwordMinLength": "Password must be at least 8 characters",
+        "passwordsDoNotMatch": "Passwords do not match"
+      },
+      "bp": {
+        "invalidNumber": "Please enter a number",
+        "mustBeInteger": "Must be a whole number",
+        "systolicMin": "Systolic is too low (minimum 50)",
+        "systolicMax": "Systolic is too high (maximum 300)",
+        "diastolicMin": "Diastolic is too low (minimum 30)",
+        "diastolicMax": "Diastolic is too high (maximum 200)",
+        "pulseMin": "Pulse is too low (minimum 30)",
+        "pulseMax": "Pulse is too high (maximum 250)",
+        "systolicGreaterThanDiastolic": "Systolic must be greater than diastolic",
+        "measuredAtInvalid": "Please enter a valid date and time",
+        "measuredAtTooOld": "Measured time must be on or after January 1, 1900 (UTC)",
+        "measuredAtFuture": "Measured time cannot be in the future",
+        "imageInvalid": "Invalid image file",
+        "imageTooLarge": "Image must be 5 MB or smaller",
+        "imageInvalidType": "Image must be a JPEG, PNG, WebP, or HEIC file"
+      }
+    },
+    "auth": {
+      "invalidCredentials": "Incorrect email or password",
+      "signUpConfirmation": "Check your inbox for a confirmation email, or try signing in if you already have an account.",
+      "passwordResetSent": "If an account with that email exists, we sent a password reset link. Please check your inbox.",
+      "weakPassword": "Password does not meet security requirements. Please choose a stronger password.",
+      "emailAddressInvalid": "Please enter a valid email address.",
+      "tooManyRequests": "Too many requests. Please try again later.",
+      "captchaFailed": "Verification failed. Please try again.",
+      "unableToSignIn": "Unable to sign in right now. Please try again.",
+      "unableToSignUp": "Unable to create account right now. Please try again.",
+      "unableToResetPassword": "Unable to process password reset right now. Please try again.",
+      "samePassword": "New password must be different from your current password.",
+      "resetSessionExpired": "Your reset session has expired. Please request a new reset link.",
+      "unableToUpdatePassword": "Unable to update password right now. Please try again.",
+      "recoveryRequired": "Password reset requires a valid recovery link.",
+      "unableToVerifyResetSession": "Unable to verify your reset session. Please try again."
+    },
+    "bp": {
+      "sessionUnavailable": "Unable to verify your session. Please try again.",
+      "mustBeSignedIn": "You must be signed in",
+      "invalidRecordId": "Invalid record ID",
+      "recordNotFound": "Record not found",
+      "unableToCreate": "Unable to save record right now. Please try again.",
+      "unableToUpdate": "Unable to update record right now. Please try again.",
+      "unableToDelete": "Unable to delete record right now. Please try again."
+    },
+    "image": {
+      "invalidType": "Image must be a JPEG, PNG, WebP, or HEIC file",
+      "empty": "Image file is empty",
+      "tooLarge": "Image must be 5 MB or smaller",
+      "unsupported": "Unsupported or invalid image file. Allowed formats: JPEG, PNG, WebP, HEIC.",
+      "uploadFailed": "Unable to upload image right now. Please try again.",
+      "cannotCompressNoApi": "Image exceeds 5 MB and cannot be compressed in this browser",
+      "heicTooLarge": "HEIC images cannot be compressed in this browser and exceed the 5 MB limit. Please choose a smaller photo or JPEG/PNG.",
+      "unreadable": "Unable to read this image file. Please choose another image.",
+      "compressFailed": "Unable to compress this image",
+      "compressedTooLarge": "Compressed image still exceeds the 5 MB limit",
+      "processFailed": "Unable to process image"
+    }
   }
 }

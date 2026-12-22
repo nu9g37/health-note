@@ -1,19 +1,13 @@
-import {
-  BP_STATUS_LABEL,
-  BP_STATUS_ORDER,
-  type BpStatus,
-} from "@/lib/bp/classify";
+import { BP_STATUS_ORDER, type BpStatus } from "@/lib/bp/classify";
 
 export type HistoryStatusFilter = "all" | BpStatus;
 
 export const HISTORY_STATUS_OPTIONS: readonly {
   value: HistoryStatusFilter;
-  label: string;
 }[] = [
-  { value: "all", label: "All" },
+  { value: "all" },
   ...BP_STATUS_ORDER.map((status) => ({
     value: status,
-    label: BP_STATUS_LABEL[status],
   })),
 ];
 

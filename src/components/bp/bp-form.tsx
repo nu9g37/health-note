@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   startTransition,
   useActionState,
@@ -20,11 +21,16 @@ import { createBpLog, updateBpLog, type BpFormState } from "@/actions/bp-logs";
 import { BpImage } from "@/components/bp/bp-image";
 import { BpStatusBadge } from "@/components/bp/bp-status-badge";
 import { BP_THRESHOLDS, classifyBp } from "@/lib/bp/classify";
-import { compressBpImage } from "@/lib/bp/compress-image";
+import {
+  BpImageCompressionError,
+  compressBpImage,
+  type BpImageCompressionErrorKey,
+} from "@/lib/bp/compress-image";
 import { BP_IMAGE_ACCEPT, formatBytes } from "@/lib/bp/image";
 import {
   BP_MEASURED_AT_MIN_INPUT,
   getMeasuredAtRangeError,
+  type MeasuredAtErrorKey,
 } from "@/lib/bp/measured-at";
 import type { BpLogWithImageUrl } from "@/types";
 
@@ -41,7 +47,9 @@ function toDateTimeLocalValue(iso: string) {
 
 type ParsedMeasuredAt =
   | { ok: true; iso: string }
-  | { ok: false; error: string };
+  | { ok: false; error: MeasuredAtErrorKey };
+
+type BpImageErrorKey = BpImageCompressionErrorKey | "processFailed";
 
 function parseMeasuredAtLocal(value: string): ParsedMeasuredAt {
   const timestampMs = new Date(value).getTime();
@@ -404,8 +412,11 @@ export function BpForm({
   const [compressing, setCompressing] = useState(false);
   const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [showImageSourcePicker, setShowImageSourcePicker] = useState(false);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const [measuredAtError, setMeasuredAtError] = useState<string | null>(null);
+  const tValidationBp = useTranslations("errors.validation.bp");
+  const tImageErrors = useTranslations("errors.image");
+  const [imageError, setImageError] = useState<BpImageErrorKey | null>(null);
+  const [measuredAtError, setMeasuredAtError] =
+    useState<MeasuredAtErrorKey | null>(null);
   const [saveNotice, setSaveNotice] = useState<SaveNotice | null>(null);
 
   function resetImageInputs() {
@@ -523,7 +534,9 @@ export function BpForm({
       resetImageInputs();
       setSelectedImage(null);
       setImageError(
-        error instanceof Error ? error.message : "Unable to process image",
+        error instanceof BpImageCompressionError
+          ? error.code
+          : "processFailed",
       );
     } finally {
       if (requestId === compressionRequestRef.current) {
@@ -815,7 +828,7 @@ export function BpForm({
               role="alert"
               className="text-xs text-accent-text"
             >
-              {measuredAtError}
+              {tValidationBp(measuredAtError)}
             </p>
           )}
         </div>
@@ -1020,7 +1033,7 @@ export function BpForm({
 
           {imageError && (
             <p role="alert" className="text-xs text-accent-text">
-              {imageError}
+              {tImageErrors(imageError)}
             </p>
           )}
         </div>

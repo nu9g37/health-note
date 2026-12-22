@@ -9,6 +9,25 @@ import {
   normalizeImageMimeType,
 } from "@/lib/bp/image";
 
+export type BpImageCompressionErrorKey =
+  | "invalidType"
+  | "empty"
+  | "cannotCompressNoApi"
+  | "heicTooLarge"
+  | "unreadable"
+  | "compressFailed"
+  | "compressedTooLarge";
+
+export class BpImageCompressionError extends Error {
+  readonly code: BpImageCompressionErrorKey;
+
+  constructor(code: BpImageCompressionErrorKey) {
+    super(code);
+    this.name = "BpImageCompressionError";
+    this.code = code;
+  }
+}
+
 export interface CompressedBpImageResult {
   file: File;
   compressed: boolean;
@@ -72,19 +91,17 @@ export async function compressBpImage(
   file: File,
 ): Promise<CompressedBpImageResult> {
   if (!isAllowedBpImageFile(file)) {
-    throw new Error("Image must be a JPEG, PNG, WebP, or HEIC file");
+    throw new BpImageCompressionError("invalidType");
   }
   if (file.size === 0) {
-    throw new Error("Image file is empty");
+    throw new BpImageCompressionError("empty");
   }
 
   if (typeof createImageBitmap !== "function") {
     if (file.size <= BP_IMAGE_MAX_BYTES) {
       return { file, compressed: false };
     }
-    throw new Error(
-      "Image exceeds 5 MB and cannot be compressed in this browser",
-    );
+    throw new BpImageCompressionError("cannotCompressNoApi");
   }
 
   let bitmap: ImageBitmap | null = null;
@@ -95,13 +112,9 @@ export async function compressBpImage(
       if (file.size <= BP_IMAGE_MAX_BYTES) {
         return { file, compressed: false };
       }
-      throw new Error(
-        "HEIC images cannot be compressed in this browser and exceed the 5 MB limit. Please choose a smaller photo or JPEG/PNG.",
-      );
+      throw new BpImageCompressionError("heicTooLarge");
     }
-    throw new Error(
-      "Unable to read this image file. Please choose another image.",
-    );
+    throw new BpImageCompressionError("unreadable");
   }
 
   try {
@@ -119,7 +132,7 @@ export async function compressBpImage(
       if (file.size <= BP_IMAGE_MAX_BYTES) {
         return { file, compressed: false };
       }
-      throw new Error("Unable to compress this image");
+      throw new BpImageCompressionError("compressFailed");
     }
 
     const originalMime = normalizeImageMimeType(file.type);
@@ -138,7 +151,7 @@ export async function compressBpImage(
     }
 
     if (blob.size > BP_IMAGE_MAX_BYTES) {
-      throw new Error("Compressed image still exceeds the 5 MB limit");
+      throw new BpImageCompressionError("compressedTooLarge");
     }
 
     const baseName = file.name.replace(/\.[^.]+$/, "") || "bp-image";
