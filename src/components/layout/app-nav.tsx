@@ -2,23 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+
+export type AppNavLabelKey = "dashboard" | "history" | "trends" | "settings";
 
 export interface AppNavItem {
   href: string;
-  label: string;
+  labelKey: AppNavLabelKey;
 }
 
 export const APP_NAV_ITEMS: readonly AppNavItem[] = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/history", label: "History" },
-  { href: "/trends", label: "Trends" },
-  { href: "/settings", label: "Settings" },
+  { href: "/dashboard", labelKey: "dashboard" },
+  { href: "/history", labelKey: "history" },
+  { href: "/trends", labelKey: "trends" },
+  { href: "/settings", labelKey: "settings" },
 ];
 
 function NavLinkList({ pathname }: { pathname: string | null }) {
+  const t = useTranslations("nav");
+
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t("ariaLabel")}
       className="grid grid-flow-col auto-cols-fr gap-1 rounded-xl border border-border bg-surface-subtle p-1"
     >
       {APP_NAV_ITEMS.map((item) => {
@@ -37,7 +42,7 @@ function NavLinkList({ pathname }: { pathname: string | null }) {
                 : "text-muted hover:text-foreground"
             }`}
           >
-            {item.label}
+            {t(item.labelKey)}
           </Link>
         );
       })}

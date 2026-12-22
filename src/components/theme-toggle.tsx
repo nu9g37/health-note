@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useLayoutEffect, useSyncExternalStore } from "react";
 import { THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 
@@ -70,6 +71,7 @@ function getServerSnapshot(): null {
 
 /** Dark Mode toggle control synced with localStorage and system preference. */
 export function ThemeToggle() {
+  const t = useTranslations("settings.appearance");
   const toggleId = useId();
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -99,7 +101,7 @@ export function ThemeToggle() {
         htmlFor={toggleId}
         className="cursor-pointer select-none whitespace-nowrap text-sm font-medium text-foreground"
       >
-        Dark Mode
+        {t("darkMode")}
       </label>
       <button
         id={toggleId}

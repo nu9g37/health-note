@@ -2,5 +2,39 @@
   "common": {
     "appName": "Health Note",
     "loading": "Loading..."
+  },
+  "nav": {
+    "ariaLabel": "Primary",
+    "dashboard": "Dashboard",
+    "history": "History",
+    "trends": "Trends",
+    "settings": "Settings"
+  },
+  "footer": {
+    "disclaimer": "This app is for personal record keeping only and is not medical advice. Consult a doctor if your readings are high."
+  },
+  "settings": {
+    "title": "Settings",
+    "account": {
+      "title": "Account",
+      "description": "Signed-in email address",
+      "notAvailable": "Not available"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Switch between light and dark theme",
+      "darkMode": "Dark Mode"
+    },
+    "language": {
+      "title": "Language",
+      "description": "Choose your preferred display language",
+      "ariaLabel": "Display language",
+      "options": {
+        "en": "English",
+        "th": "ไทย"
+      },
+      "error": "Unable to change language. Please try again."
+    },
+    "signOut": "Sign out"
   }
 }
